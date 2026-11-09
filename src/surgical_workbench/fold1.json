@@ -1,0 +1,62 @@
+{
+  "protocol": "cholect50-crossval-fold1",
+  "source": "https://github.com/CAMMA-public/cholect50/blob/354020eb217086a07be4b225d803c7fea7760b7a/dataloader_pth.py",
+  "partitions": {
+    "train": [
+      "VID80",
+      "VID32",
+      "VID05",
+      "VID15",
+      "VID40",
+      "VID47",
+      "VID26",
+      "VID48",
+      "VID70",
+      "VID96",
+      "VID31",
+      "VID57",
+      "VID36",
+      "VID18",
+      "VID52",
+      "VID68",
+      "VID10",
+      "VID08",
+      "VID73",
+      "VID103",
+      "VID42",
+      "VID29",
+      "VID60",
+      "VID27",
+      "VID65",
+      "VID75",
+      "VID22",
+      "VID49",
+      "VID12",
+      "VID110",
+      "VID78",
+      "VID43",
+      "VID62",
+      "VID35",
+      "VID74"
+    ],
+    "validation": [
+      "VID01",
+      "VID56",
+      "VID04",
+      "VID13",
+      "VID92"
+    ],
+    "test": [
+      "VID79",
+      "VID02",
+      "VID51",
+      "VID06",
+      "VID25",
+      "VID14",
+      "VID66",
+      "VID23",
+      "VID50",
+      "VID111"
+    ]
+  }
+}

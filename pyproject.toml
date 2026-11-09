@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "surgical-evidence-workbench"
+version = "0.1.0"
+description = "Local research workbench for evidence-linked surgical video review"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = ["fastapi==0.115.12", "uvicorn==0.34.2", "pydantic==2.14.3"]
+
+[project.scripts]
+sew = "surgical_workbench.__main__:main"
+
+[tool.setuptools.package-data]
+surgical_workbench = ["demo.json", "fold1.json", "web/*.html", "web/*.css", "web/*.js"]

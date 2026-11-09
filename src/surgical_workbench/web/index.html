@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Surgical Evidence Workbench</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script type="module" src="/static/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wordmark"><span aria-hidden="true">✦</span> SURGICAL EVIDENCE <b>WORKBENCH</b></div>
+    <span class="badge">F0 · SYNTHETIC DEMO</span>
+  </header>
+  <main>
+    <div class="intro">
+      <p class="eyebrow">RETROSPECTIVE REVIEW / RESEARCH &amp; EDUCATION</p>
+      <h1>Find the moment.</h1>
+      <p>Search a synthetic procedure, inspect the supporting frames, and jump to the interval on the timeline.</p>
+    </div>
+    <form id="search">
+      <label for="query">Search the procedure</label>
+      <div class="search-row">
+        <input id="query" name="text" type="search" required maxlength="300" placeholder="Try “Clip the cystic duct”">
+        <button type="submit" id="submit" disabled>Find evidence <span aria-hidden="true">→</span></button>
+      </div>
+      <div id="examples" aria-label="Example queries"></div>
+    </form>
+    <div class="review">
+      <section class="panel playback" aria-labelledby="player-heading">
+        <header class="panel-heading">
+          <div><p class="eyebrow">01 / PROCEDURE</p><h2 id="player-heading">Schematic playback</h2></div>
+          <span class="badge">1 FPS</span>
+        </header>
+        <img id="frame" width="768" height="432" alt="Synthetic procedure frame">
+        <div class="timeline">
+          <div id="intervals" aria-hidden="true"></div>
+          <input type="range" id="seek" min="0" max="0" step="1000" value="0" aria-label="Procedure timeline" disabled>
+          <div class="controls">
+            <button type="button" id="play" disabled>Play</button>
+            <span id="position"></span>
+          </div>
+        </div>
+      </section>
+      <section class="panel evidence" aria-labelledby="results-heading">
+        <header class="panel-heading">
+          <div><p class="eyebrow">02 / EVIDENCE</p><h2 id="results-heading">Ranked intervals</h2></div>
+        </header>
+        <p id="status" role="status">Loading the fixture…</p>
+        <ol id="results"></ol>
+        <p id="versions" class="meta"></p>
+      </section>
+    </div>
+  </main>
+  <footer>Original schematic media · Fixture annotations · No clinical use</footer>
+</body>
+</html>
