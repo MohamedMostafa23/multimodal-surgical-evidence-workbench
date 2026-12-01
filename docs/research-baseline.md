@@ -2,6 +2,8 @@
 
 The research service encodes natural text and still images with frozen SigLIP2 towers, caches each frame once, and ranks complete candidate windows by exact cosine similarity. Both center-frame and mean-pooling representations use the same candidates. The original synthetic demo is available through `sew demo`.
 
+The [F1 pilot results](pilot-results.md) record the tested code revision, checkpoint, index identity, runtime measurements, and current evaluation limits.
+
 ## Environment and checkpoint
 
 Activate the Python 3.12.3 environment from the README. Install PyTorch for the intended hardware, then the research lockfile and package.
