@@ -4,9 +4,11 @@ Track implementation against the [project brief](docs/project-brief.md). Check a
 
 ## F1 · SigLIP2 search baseline
 
+The two-procedure sparse pilot now runs real frozen-encoder text/image search with timeline review. See the [baseline guide](docs/research-baseline.md) for reproduction. Full-dataset evaluation and the temporal study remain open.
+
 - [ ] Obtain the authorized CholecT50 release and validate sampled-frame timing on training and validation procedures under the configured official fold 1 split.
-- [ ] Run a small frozen SigLIP2 image/text encoder pilot. Record checkpoint terms, exact revision, preprocessing, hardware, embedding throughput, storage, and peak memory before scaling.
-- [ ] Cache versioned frame embeddings and implement exact cosine search for text and still-image queries. Connect ranked intervals and preview frames to timeline seeking.
+- [x] Run a small frozen SigLIP2 image/text encoder pilot. Record checkpoint terms, exact revision, preprocessing, hardware, embedding throughput, storage, and peak memory before scaling.
+- [x] Cache versioned frame embeddings and implement exact cosine search for text and still-image queries. Connect ranked intervals and preview frames to timeline seeking.
 - [ ] Establish center-frame and mean-pooled clip baselines. Pin frame sampling, candidate windows, and index configuration in reproducible commands.
 - [ ] Implement within-video localization and cross-video retrieval evaluation. Keep image-query procedures separate from scored candidate procedures and check near-duplicates.
 - [ ] Author and independently review eligible held-out queries, targeting 100–150 with paraphrases, rare actions, multiple valid intervals, unanswerable queries, and same-instrument confusions. Record dataset labels and reviewed judgments separately.

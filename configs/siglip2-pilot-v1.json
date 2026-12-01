@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "model_id": "google/siglip2-base-patch16-224",
+  "revision": "75de2d55ec2d0b4efc50b3e9ad70dba96a7b2fa2",
+  "window_frames": 1,
+  "stride_frames": 1,
+  "batch_size": 4,
+  "text_template": "this is a photo of {text}.",
+  "max_text_tokens": 64
+}

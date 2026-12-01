@@ -8,6 +8,7 @@ from .contracts import Action, Frame, Manifest, Procedure
 
 FOLD = json.loads(Path(__file__).with_name("fold1.json").read_bytes())
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+CHALLENGE_PILOT_IDS = {"VID68", "VID70", "VID73", "VID74", "VID75"}
 
 
 def load_procedure(root: Path, video_id: str, *, challenge_pilot: bool = False) -> Manifest:
@@ -17,8 +18,8 @@ def load_procedure(root: Path, video_id: str, *, challenge_pilot: bool = False) 
     )
     if partition not in {"train", "validation"}:
         raise ValueError("F0 accepts only train or validation procedures from official fold 1")
-    if challenge_pilot and video_id != "VID68":
-        raise ValueError("The inspected Challenge Validation pilot is limited to VID68")
+    if challenge_pilot and video_id not in CHALLENGE_PILOT_IDS:
+        raise ValueError("Expected a procedure in the official Challenge Validation archive")
 
     payload = json.loads((root / "labels" / f"{video_id}.json").read_bytes())
     if payload["video"] != int(video_id[3:]) or payload["fps"] != 1:

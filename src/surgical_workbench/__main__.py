@@ -6,6 +6,7 @@ from pathlib import Path
 from . import cholect50
 from .contracts import Manifest
 from .sample_review import write_review
+from .research_cli import register, run
 
 
 def main() -> None:
@@ -24,6 +25,7 @@ def main() -> None:
     ingest.add_argument("--output", type=Path, required=True)
 
     ingest.add_argument("--review-html", type=Path, help="Write a local sampled-frame selector")
+    register(commands)
 
     args = parser.parse_args()
     if args.command == "demo":
@@ -33,6 +35,9 @@ def main() -> None:
         return
 
     try:
+        if args.command in {"build-index", "research", "search-index", "profile-index"}:
+            run(args)
+            return
         if args.command == "validate":
             manifest = Manifest.model_validate_json(args.manifest.read_bytes())
         else:
@@ -48,7 +53,7 @@ def main() -> None:
                 output.write(manifest.model_dump_json(indent=2) + "\n")
             if args.review_html:
                 write_review(args.root, args.video_id, manifest, args.review_html)
-    except (ValueError, OSError, KeyError, TypeError, IndexError) as error:
+    except (ValueError, OSError, KeyError, TypeError, IndexError, ImportError) as error:
         parser.exit(1, f"{error}\n")
 
     print(f"{manifest.procedure.id}: {len(manifest.frames)} frames, {len(manifest.clips)} clips")

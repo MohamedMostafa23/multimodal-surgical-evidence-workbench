@@ -10,6 +10,16 @@ readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = ["fastapi==0.115.12", "uvicorn==0.34.2", "pydantic==2.14.3"]
 
+[project.optional-dependencies]
+research = [
+    "torch==2.7.0",
+    "transformers==4.51.3",
+    "numpy==2.2.2",
+    "pillow==11.1.0",
+    "sentencepiece==0.2.0",
+    "protobuf==5.29.4",
+]
+
 [project.scripts]
 sew = "surgical_workbench.__main__:main"
 

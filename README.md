@@ -4,6 +4,8 @@ Local research and education software for retrospective laparoscopic cholecystec
 
 ![Synthetic review with cystic duct evidence selected](docs/demo.png)
 
+F1 now includes a local frozen-SigLIP2 research path for text and still-image retrieval, versioned frame caches, and center-frame/mean-pooling comparisons. Follow the [research baseline guide](docs/research-baseline.md) to build the authorized two-procedure pilot and open its review UI.
+
 ## Run the demo
 
 Use Python 3.12.3. Create a virtual environment with `python -m venv .venv` and activate it with `.\.venv\Scripts\Activate.ps1` on PowerShell or `source .venv/bin/activate` on macOS or Linux.
@@ -32,6 +34,11 @@ flowchart LR
     UI -->|seek to start_ms| Media["Synthetic frame resolver"]
     Local["Authorized CholecT50 files"] --> Ingest["Local ingest and validation"]
     Ingest --> Pilot["Local manifest and optional sample review"]
+    Pilot --> Encoder["Pinned frozen SigLIP2"]
+    Encoder --> Cache["Per-frame embedding cache"]
+    Cache --> Cosine["Fixed windows and exact cosine retrieval"]
+    Queries["Text or still-image query"] --> Encoder
+    Cosine --> ResearchUI["Local research timeline"]
 ```
 
 ## Data contract

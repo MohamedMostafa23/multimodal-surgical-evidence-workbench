@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Surgical Evidence Workbench · Research</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script type="module" src="/static/research.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wordmark">SURGICAL EVIDENCE <b>WORKBENCH</b></div>
+    <span class="badge">F1 · LOCAL RESEARCH</span>
+  </header>
+  <main>
+    <div class="intro">
+      <p class="eyebrow">RETROSPECTIVE REVIEW / RESEARCH &amp; EDUCATION</p>
+      <h1>Search the sampled evidence.</h1>
+      <p>Rank observed intervals with text or a reference image. Similarity scores are uncalibrated. Inspect the frames to judge whether an action is supported.</p>
+    </div>
+    <form id="search">
+      <div class="research-options">
+        <div>
+          <label for="modality">Query type</label>
+          <select id="modality"><option value="text">Text</option><option value="image">Still image</option><option value="reference">Indexed reference frame</option></select>
+        </div>
+        <div>
+          <label for="scope">Search scope</label>
+          <select id="scope"><option value="">All indexed procedures</option></select>
+        </div>
+        <div>
+          <label for="pooling">Clip representation</label>
+          <select id="pooling"><option value="mean">Mean of sampled frames</option><option value="center">Center sampled frame</option></select>
+        </div>
+      </div>
+      <div id="text-fields">
+        <label for="query">Describe the action</label>
+        <input id="query" type="search" maxlength="300" value="a grasper retracting the gallbladder" required>
+      </div>
+      <div id="image-fields" hidden>
+        <label for="image">Reference image · PNG or JPEG, up to 6 MB</label>
+        <input id="image" type="file" accept="image/png,image/jpeg">
+        <label for="source-procedure">Reference image source procedure ID</label>
+        <input id="source-procedure" placeholder="Use the indexed procedure ID if it is present in this index">
+      </div>
+      <div id="reference-fields" hidden>
+        <label for="reference">Reference frame</label>
+        <select id="reference"></select>
+      </div>
+      <p id="image-help" class="meta" hidden>Image searches exclude the reference procedure and exact file duplicates. A single-procedure index has no eligible results when that procedure supplies the reference. Near-duplicate review is still required for evaluation.</p>
+      <button id="submit" type="submit" disabled>Find intervals →</button>
+    </form>
+    <div class="review">
+      <section class="panel playback">
+        <header class="panel-heading">
+          <div><p class="eyebrow">01 / PROCEDURE</p><h2 id="procedure"></h2></div>
+          <span class="badge">1 FPS · SAMPLED</span>
+        </header>
+        <img id="frame" width="768" height="432" alt="Selected procedure frame">
+        <p id="missing" hidden>No observed frame at this time.</p>
+        <div class="timeline">
+          <div id="intervals" aria-hidden="true"></div>
+          <input type="range" id="seek" min="0" max="0" step="1000" value="0" aria-label="Procedure timeline" disabled>
+          <div class="controls"><button type="button" id="play" disabled>Play</button><span id="position"></span></div>
+        </div>
+      </section>
+      <section class="panel evidence">
+        <header class="panel-heading"><div><p class="eyebrow">02 / RETRIEVAL</p><h2>Ranked intervals</h2></div></header>
+        <p id="status" role="status">Loading the local index…</p>
+        <ol id="results"></ol>
+        <p id="versions" class="meta"></p>
+      </section>
+    </div>
+  </main>
+  <footer>Authorized local research media · Uncalibrated retrieval · Research &amp; education</footer>
+</body>
+</html>

@@ -13,6 +13,7 @@
 
 * { box-sizing: border-box; }
 body { margin: 0; }
+[hidden] { display: none !important; }
 button, input { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: wait; opacity: .6; }
@@ -83,3 +84,18 @@ footer { border-top: 1px solid var(--line); border-bottom: none; font-size: .8re
   .search-row { flex-direction: column; }
   .wordmark { font-size: .72rem; }
 }
+
+.research-options { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; }
+.research-options > div { flex: 1; min-width: 170px; }
+.research-options select, #reference {
+  width: 100%; max-width: 100%; min-width: 0;
+}
+select, #text-fields input, #image-fields input {
+  font: inherit; background: var(--panel); color: var(--ink);
+  border: 1px solid var(--line); padding: .65rem;
+}
+#text-fields input, #image-fields input { width: 100%; margin-bottom: .75rem; }
+#image-fields label { margin-top: .75rem; }
+#reference-fields { margin-bottom: .75rem; }
+#missing { padding: 3rem 1rem; text-align: center; color: var(--muted); }
+#procedure { overflow-wrap: anywhere; }

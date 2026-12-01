@@ -1,0 +1,12 @@
+[
+  {
+    "manifest": "../data/challenge-pilot/manifest.json",
+    "media_root": "../data/challenge-pilot",
+    "video_id": "VID68"
+  },
+  {
+    "manifest": "../data/challenge-pilot/manifest-VID70.json",
+    "media_root": "../data/challenge-pilot",
+    "video_id": "VID70"
+  }
+]
