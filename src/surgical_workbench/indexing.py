@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from .cholect50 import FOLD
+from .cholect50 import BOUNDED_PARTITIONS, BOUNDED_PROTOCOL, FOLD
 from .contracts import Manifest
 from .research_contracts import EncoderConfig, SourceSpec
 from .retrieval import RetrievalIndex, candidates
@@ -36,12 +36,15 @@ def build_index(config_path: Path, sources_path: Path, output: Path, device: str
         expected_partition = next(
             (name for name, ids in FOLD["partitions"].items() if spec.video_id in ids), None,
         )
-        if expected_partition not in {"train", "validation"} or manifest.procedure.partition != expected_partition:
+        if manifest.procedure.dataset == BOUNDED_PROTOCOL:
+            if BOUNDED_PARTITIONS.get(spec.video_id) != manifest.procedure.partition:
+                raise ValueError("Procedure does not match the frozen bounded study split")
+        elif expected_partition not in {"train", "validation"} or manifest.procedure.partition != expected_partition:
             raise ValueError("Indexing is restricted to the configured fold 1 train/validation procedures")
         if not manifest.procedure.id.endswith("." + spec.video_id):
             raise ValueError("Procedure and media video IDs differ")
-        if manifest.procedure.dataset not in {"cholect50-crossval-fold1", "cholect50-challenge-val-pilot"}:
-            raise ValueError("Expected an ingested CholecT50 fold 1 manifest")
+        if manifest.procedure.dataset not in {FOLD["protocol"], "cholect50-challenge-val-pilot", BOUNDED_PROTOCOL}:
+            raise ValueError("Expected an ingested CholecT50 manifest")
         if manifest.procedure.playback != "sampled_frames" or manifest.procedure.annotation_period_ms != 1000:
             raise ValueError("This baseline requires sampled-frame playback at 1 fps")
         if any(frame.timestamp_ms != frame.source_index * 1000 for frame in manifest.frames):
@@ -58,6 +61,8 @@ def build_index(config_path: Path, sources_path: Path, output: Path, device: str
             })
     if len({manifest.procedure.id for manifest in manifests}) != len(manifests):
         raise ValueError("Duplicate procedure source")
+    if len({manifest.procedure.dataset for manifest in manifests}) != 1:
+        raise ValueError("Build a separate index for each dataset protocol")
 
     import torch
 

@@ -1,0 +1,24 @@
+{
+  "answerable_probes": {
+    "grasper/retract/gallbladder": ["A grasper pulling the gallbladder out of the way", "The gallbladder held under traction with a grasper", "Where does the grasper draw the gallbladder back?"],
+    "grasper/grasp/gallbladder": ["A grasper taking hold of the gallbladder", "The jaws of a grasper closing on the gallbladder", "Where is the gallbladder grasped?"],
+    "grasper/retract/liver": ["A grasper pulling the liver aside", "The liver under traction from a grasper", "Where is liver tissue retracted with a grasper?"],
+    "grasper/grasp/specimen_bag": ["A grasper grabbing the specimen bag", "The jaws holding the retrieval pouch", "Where does the grasper take hold of the specimen bag?"],
+    "hook/dissect/gallbladder": ["A hook dissecting around the gallbladder", "The gallbladder being separated with a hook", "Where is the hook working along the gallbladder tissue?"],
+    "clipper/clip/cystic_duct": ["A clip applier clipping the cystic duct", "A clip being applied to the duct leading from the gallbladder", "Where does the clipper close around the cystic duct?"],
+    "clipper/clip/cystic_artery": ["A clip applier clipping the cystic artery", "A clip being applied to the artery supplying the gallbladder", "When is the cystic artery clipped?"],
+    "scissors/cut/cystic_duct": ["Scissors cutting the cystic duct", "The cystic duct being divided with scissors", "Where are scissors used to transect the duct?"],
+    "scissors/cut/cystic_artery": ["Scissors cutting the cystic artery", "The cystic artery being divided with scissors", "When do scissors transect the artery supplying the gallbladder?"],
+    "irrigator/aspirate/fluid": ["An irrigator suctioning fluid", "Fluid being drawn into the suction irrigator", "Where does the irrigator remove pooled fluid?"],
+    "bipolar/coagulate/liver": ["Bipolar forceps coagulating liver tissue", "Bipolar cautery applied to the liver", "Where is the liver coagulated with the bipolar instrument?"],
+    "bipolar/coagulate/omentum": ["Bipolar forceps coagulating omentum", "Bipolar cautery applied to omental tissue", "Where is the omentum treated with bipolar coagulation?"]
+  },
+  "out_of_vocabulary_probes": [
+    "A needle driver placing a skin suture",
+    "A stapler closing a bowel incision",
+    "A camera showing an external skin incision",
+    "A needle injecting local anaesthetic",
+    "A drain being secured to the skin",
+    "A specimen being weighed on a scale"
+  ]
+}

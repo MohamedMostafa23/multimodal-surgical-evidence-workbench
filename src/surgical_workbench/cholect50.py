@@ -9,16 +9,22 @@ from .contracts import Action, Frame, Manifest, Procedure
 FOLD = json.loads(Path(__file__).with_name("fold1.json").read_bytes())
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 CHALLENGE_PILOT_IDS = {"VID68", "VID70", "VID73", "VID74", "VID75"}
+BOUNDED_PROTOCOL = "cholect50-challenge-val-bounded-v1"
+BOUNDED_PARTITIONS = {
+    "VID68": "train", "VID70": "train", "VID73": "validation", "VID74": "test", "VID75": "test",
+}
 
 
-def load_procedure(root: Path, video_id: str, *, challenge_pilot: bool = False) -> Manifest:
+def load_procedure(
+    root: Path, video_id: str, *, challenge_pilot: bool = False, bounded: bool = False,
+) -> Manifest:
     partition = next(
         (name for name, videos in FOLD["partitions"].items() if video_id in videos),
         None,
     )
     if partition not in {"train", "validation"}:
         raise ValueError("F0 accepts only train or validation procedures from official fold 1")
-    if challenge_pilot and video_id not in CHALLENGE_PILOT_IDS:
+    if (challenge_pilot or bounded) and video_id not in CHALLENGE_PILOT_IDS:
         raise ValueError("Expected a procedure in the official Challenge Validation archive")
 
     payload = json.loads((root / "labels" / f"{video_id}.json").read_bytes())
@@ -33,12 +39,14 @@ def load_procedure(root: Path, video_id: str, *, challenge_pilot: bool = False) 
         raise ValueError("Expected six-digit CholecT50 PNG filenames")
     indices = [int(path.stem) for path in paths]
     annotations = payload["annotations"]
-    if not challenge_pilot:
+    if not (challenge_pilot or bounded):
         expected = list(range(payload["num_frames"]))
         if indices != expected or set(annotations) != {str(index) for index in expected}:
             raise ValueError("Expected complete, zero-based frame/annotation pairs at 1 fps")
 
     dataset = "cholect50-challenge-val-pilot" if challenge_pilot else FOLD["protocol"]
+    if bounded:
+        dataset, partition = BOUNDED_PROTOCOL, BOUNDED_PARTITIONS[video_id]
     procedure_id = f"{dataset}.{video_id}"
     categories = payload["categories"]["triplet"]
     frames = []
