@@ -36,11 +36,12 @@ def prepare(archive_path, root, phase):
             frame_dir = root / "videos" / video
             frame_dir.mkdir(parents=True, exist_ok=True)
             available_keys, accepted = set(), set()
-            counts = dict.fromkeys(("unpaired_images", "invalid_images"), 0)
+            counts = dict.fromkeys(("noncanonical_filenames", "unpaired_images", "invalid_images"), 0)
             for name in names:
                 filename = name.rsplit("/", 1)[-1]
                 if not re.fullmatch(r"[0-9]{6}\.png", filename):
-                    raise ValueError(f"Unexpected image filename: {filename}")
+                    counts["noncanonical_filenames"] += 1
+                    continue
                 key = str(int(filename[:-4]))
                 if key in available_keys:
                     raise ValueError(f"Duplicate image for {video} / {key}")

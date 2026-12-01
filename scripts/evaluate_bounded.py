@@ -196,6 +196,8 @@ if __name__ == "__main__":
         gallery = load_split(args.gallery, ids)
         frozen = validation["settings"]
     else:
+        if args.gallery.resolve() != args.reference.resolve():
+            parser.error("Validation uses the development index as both arguments")
         ids, gallery, frozen = validation_ids, reference, None
     report = evaluate(reference, gallery, sorted(ids), probes, args.device, frozen)
     report.update(gallery_procedures=sorted(ids), query_sha256=query_hash)
