@@ -1,0 +1,349 @@
+{
+  "index_version": "siglip2-bcbfc430ec22911bf7ea",
+  "reference_index_version": "siglip2-401ef858769567f99904",
+  "checkpoint": "google/siglip2-base-patch16-224",
+  "revision": "75de2d55ec2d0b4efc50b3e9ad70dba96a7b2fa2",
+  "code_revision": "2c44ea3fada31ac2d9f8bc3c0410f2e5eca03c6e",
+  "index_build": {
+    "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "precision": "float32",
+    "model_load_seconds": 9.073828799999319,
+    "encode_seconds": 11.187360199983232,
+    "frames_per_second": 50.14587802409731,
+    "frames": 561,
+    "embedding_bytes": 1723392,
+    "peak_gpu_allocated_bytes": 1540994560
+  },
+  "gallery_frames": 561,
+  "settings": {
+    "text_weight": 0.5,
+    "text_threshold": 0.16909541189670563
+  },
+  "text": {
+    "queries": 30,
+    "recall@1": 0.0026515151515151517,
+    "recall@5": 0.010534418633010183,
+    "recall@10": 0.02014943194520659,
+    "ap": 0.12940484300584684,
+    "hit@1": 0.16666666666666666
+  },
+  "paired": {
+    "text": {
+      "queries": 30,
+      "recall@1": 0.0026515151515151517,
+      "recall@5": 0.010534418633010183,
+      "recall@10": 0.02014943194520659,
+      "ap": 0.12940484300584684,
+      "hit@1": 0.16666666666666666
+    },
+    "image": {
+      "queries": 30,
+      "recall@1": 0.005119047619047619,
+      "recall@5": 0.02937381866959332,
+      "recall@10": 0.05053335162490092,
+      "ap": 0.1329509906322638,
+      "hit@1": 0.2
+    },
+    "fusion": {
+      "queries": 30,
+      "recall@1": 0.006071428571428571,
+      "recall@5": 0.03584517204235514,
+      "recall@10": 0.06401256020974332,
+      "ap": 0.14649852996746804,
+      "hit@1": 0.2
+    }
+  },
+  "text_per_procedure": {
+    "VID74": {
+      "queries": 30,
+      "recall@1": 0.006199677938808374,
+      "recall@5": 0.024463042344242587,
+      "recall@10": 0.042572516974855985,
+      "ap": 0.1371639978382901,
+      "hit@1": 0.2
+    },
+    "VID75": {
+      "queries": 27,
+      "recall@1": 0.0033670033670033673,
+      "recall@5": 0.020055628751280925,
+      "recall@10": 0.047894402966866735,
+      "ap": 0.16719715934513701,
+      "hit@1": 0.1111111111111111
+    }
+  },
+  "text_per_action": {
+    "grasper/retract/gallbladder": {
+      "queries": 3,
+      "recall@1": 0.008658008658008658,
+      "recall@5": 0.017316017316017316,
+      "recall@10": 0.03463203463203463,
+      "ap": 0.2186688590996663,
+      "hit@1": 0.6666666666666666
+    },
+    "grasper/grasp/gallbladder": {
+      "queries": 3,
+      "recall@1": 0.0,
+      "recall@5": 0.0,
+      "recall@10": 0.0,
+      "ap": 0.03209847773832138,
+      "hit@1": 0.0
+    },
+    "grasper/retract/liver": {
+      "queries": 3,
+      "recall@1": 0.0,
+      "recall@5": 0.0,
+      "recall@10": 0.0,
+      "ap": 0.023550964823798464,
+      "hit@1": 0.0
+    },
+    "grasper/grasp/specimen_bag": {
+      "queries": 3,
+      "recall@1": 0.017857142857142856,
+      "recall@5": 0.08333333333333333,
+      "recall@10": 0.1369047619047619,
+      "ap": 0.6683934790393457,
+      "hit@1": 1.0
+    },
+    "hook/dissect/gallbladder": {
+      "queries": 3,
+      "recall@1": 0.0,
+      "recall@5": 0.0,
+      "recall@10": 0.0,
+      "ap": 0.03551324962902499,
+      "hit@1": 0.0
+    },
+    "clipper/clip/cystic_duct": {
+      "queries": 3,
+      "recall@1": 0.0,
+      "recall@5": 0.0,
+      "recall@10": 0.0,
+      "ap": 0.043229334436275114,
+      "hit@1": 0.0
+    },
+    "clipper/clip/cystic_artery": {
+      "queries": 3,
+      "recall@1": 0.0,
+      "recall@5": 0.0,
+      "recall@10": 0.0,
+      "ap": 0.04698216633051936,
+      "hit@1": 0.0
+    },
+    "scissors/cut/cystic_duct": {
+      "queries": 3,
+      "recall@1": 0.0,
+      "recall@5": 0.0,
+      "recall@10": 0.0,
+      "ap": 0.055139735023170655,
+      "hit@1": 0.0
+    },
+    "scissors/cut/cystic_artery": {
+      "queries": 3,
+      "recall@1": 0.0,
+      "recall@5": 0.0,
+      "recall@10": 0.015873015873015872,
+      "ap": 0.06626606019441982,
+      "hit@1": 0.0
+    },
+    "irrigator/aspirate/fluid": {
+      "queries": 3,
+      "recall@1": 0.0,
+      "recall@5": 0.004694835680751174,
+      "recall@10": 0.014084507042253521,
+      "ap": 0.10420610374392637,
+      "hit@1": 0.0
+    },
+    "bipolar/coagulate/liver": {
+      "queries": 0
+    },
+    "bipolar/coagulate/omentum": {
+      "queries": 0
+    }
+  },
+  "abstention": {
+    "supported": 30,
+    "unsupported": 12,
+    "supported_acceptance": 0.8,
+    "unsupported_acceptance": 0.3333333333333333
+  },
+  "text_query_ms": {
+    "p50": 12.779150012647733,
+    "p95": 44.974899967201054
+  },
+  "gallery_procedures": [
+    "VID74",
+    "VID75"
+  ],
+  "query_sha256": "dadf6685ab84f0587a289f9bb64a5d17df74d0378919242778ffae5fe94bb8b8",
+  "protocol": "cholect50-challenge-val-bounded-v1",
+  "archive_sha256": "4ef82c25aefa5ff694b462c53d2469383224236a8df78001e5b7566c188802ec",
+  "audit": {
+    "VID68": {
+      "partition": "train",
+      "available_pngs": 266,
+      "eligible_frames": 243,
+      "annotations_without_png": 0,
+      "gaps_between_samples": 143,
+      "first_second": 16,
+      "last_second": 1951,
+      "noncanonical_filenames": 0,
+      "unpaired_images": 23,
+      "invalid_images": 0,
+      "distinct_actions": 21
+    },
+    "VID70": {
+      "partition": "train",
+      "available_pngs": 287,
+      "eligible_frames": 164,
+      "annotations_without_png": 0,
+      "gaps_between_samples": 93,
+      "first_second": 8,
+      "last_second": 1173,
+      "noncanonical_filenames": 95,
+      "unpaired_images": 28,
+      "invalid_images": 0,
+      "distinct_actions": 17
+    },
+    "VID73": {
+      "partition": "validation",
+      "available_pngs": 176,
+      "eligible_frames": 160,
+      "annotations_without_png": 0,
+      "gaps_between_samples": 80,
+      "first_second": 49,
+      "last_second": 1354,
+      "noncanonical_filenames": 0,
+      "unpaired_images": 16,
+      "invalid_images": 0,
+      "distinct_actions": 21
+    },
+    "VID74": {
+      "partition": "test",
+      "available_pngs": 448,
+      "eligible_frames": 441,
+      "annotations_without_png": 0,
+      "gaps_between_samples": 157,
+      "first_second": 6,
+      "last_second": 1632,
+      "noncanonical_filenames": 0,
+      "unpaired_images": 7,
+      "invalid_images": 0,
+      "distinct_actions": 21
+    },
+    "VID75": {
+      "partition": "test",
+      "available_pngs": 141,
+      "eligible_frames": 120,
+      "annotations_without_png": 0,
+      "gaps_between_samples": 102,
+      "first_second": 13,
+      "last_second": 1917,
+      "noncanonical_filenames": 0,
+      "unpaired_images": 21,
+      "invalid_images": 0,
+      "distinct_actions": 13
+    }
+  },
+  "duplicate_exclusions_by_action": {
+    "grasper/retract/gallbladder": 0,
+    "grasper/grasp/gallbladder": 0,
+    "grasper/retract/liver": 0,
+    "grasper/grasp/specimen_bag": 0,
+    "hook/dissect/gallbladder": 0,
+    "clipper/clip/cystic_duct": 0,
+    "clipper/clip/cystic_artery": 0,
+    "scissors/cut/cystic_duct": 0,
+    "scissors/cut/cystic_artery": 0,
+    "irrigator/aspirate/fluid": 0,
+    "bipolar/coagulate/liver": 0,
+    "bipolar/coagulate/omentum": 0
+  },
+  "validation": {
+    "paired": {
+      "text": {
+        "queries": 33,
+        "recall@1": 0.003367003367003367,
+        "recall@5": 0.0253006253006253,
+        "recall@10": 0.05543345543345544,
+        "ap": 0.08654681766534143,
+        "hit@1": 0.030303030303030304
+      },
+      "image": {
+        "queries": 33,
+        "recall@1": 0.0,
+        "recall@5": 0.0632034632034632,
+        "recall@10": 0.07452547452547453,
+        "ap": 0.10363526335938225,
+        "hit@1": 0.0
+      },
+      "fusion-0.5": {
+        "queries": 33,
+        "recall@1": 0.01038961038961039,
+        "recall@5": 0.042809042809042804,
+        "recall@10": 0.08634976134976136,
+        "ap": 0.11136262349414379,
+        "hit@1": 0.12121212121212122
+      }
+    },
+    "abstention": {
+      "supported": 33,
+      "unsupported": 9,
+      "supported_acceptance": 0.5757575757575758,
+      "unsupported_acceptance": 0.1111111111111111
+    },
+    "index_build": {
+      "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "precision": "float32",
+      "model_load_seconds": 7.355519999982789,
+      "encode_seconds": 8.028562300023623,
+      "frames_per_second": 70.62285609944531,
+      "frames": 567,
+      "embedding_bytes": 1741824,
+      "peak_gpu_allocated_bytes": 1540994560
+    }
+  },
+  "gallery": {
+    "Same-instrument miss": {
+      "query": "A grasper pulling the gallbladder out of the way",
+      "expected": "grasper/retract/gallbladder",
+      "observed": [
+        "grasper/grasp/specimen_bag"
+      ],
+      "procedure": "VID75",
+      "second": 1881,
+      "score": 0.1872573345899582,
+      "first_relevant_rank": 2,
+      "frame_id": "cholect50-challenge-val-bounded-v1.VID75.f001881"
+    },
+    "Top-ranked match": {
+      "query": "The gallbladder held under traction with a grasper",
+      "expected": "grasper/retract/gallbladder",
+      "observed": [
+        "grasper/retract/gallbladder",
+        "bipolar/coagulate/gallbladder"
+      ],
+      "procedure": "VID74",
+      "second": 250,
+      "score": 0.17719928920269012,
+      "first_relevant_rank": 1,
+      "frame_id": "cholect50-challenge-val-bounded-v1.VID74.f000250"
+    }
+  },
+  "latency_ms": {
+    "Text": {
+      "p50": 12.275450018933043,
+      "p95": 14.696415016078392
+    },
+    "Uploaded PNG": {
+      "p50": 24.620150012196973,
+      "p95": 27.754795018699955
+    },
+    "Cached reference": {
+      "p50": 0.2504000149201602,
+      "p95": 0.4313400131650269
+    }
+  },
+  "profile_index_bytes": 2132391,
+  "profile_model_load_seconds": 8.059079399972688
+}

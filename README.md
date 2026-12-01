@@ -4,9 +4,25 @@ Local research and education software for retrospective laparoscopic cholecystec
 
 ![Synthetic review with cystic duct evidence selected](docs/demo.png)
 
+[Watch the synthetic walkthrough](docs/synthetic-demo.webm). The recording shows a search, a jump to 00:17, and the response to an unsupported query.
+
 F1 now includes a local frozen-SigLIP2 research path for text and still-image retrieval, versioned frame caches, and center-frame/mean-pooling comparisons. Follow the [research baseline guide](docs/research-baseline.md) to build the authorized two-procedure pilot and open its review UI.
 
-The [bounded v1 scope](docs/v1-scope.md) targets the public five-procedure subset, reproducible retrieval experiments, and a visual results report. Full-dataset evaluation and temporal-model training are research extensions.
+## Five-procedure study
+
+**1,128 labeled frames** across five public CholecT50 Challenge Validation procedures. Two procedures supplied image references, one set the fusion weight and abstention threshold, and two held-out procedures supplied the 561-frame retrieval gallery.
+
+| Input | Held-out mAP | Recall@10 | Hit@1 |
+| --- | ---: | ---: | ---: |
+| Text | 12.94% | 2.01% | 16.67% |
+| Image | 13.30% | 5.05% | 20.00% |
+| Image + text | **14.65%** | **6.40%** | 20.00% |
+
+![Held-out retrieval scores by modality and eligible frame counts by procedure](docs/figures/bounded-retrieval.png)
+
+![Warm query latency by input, including live text and PNG encoding](docs/figures/bounded-latency.png)
+
+The same gallbladder retraction request ranked a matching frame first at **VID74 04:10** in one phrasing. Another phrasing ranked a grasper holding a specimen bag first at **VID75 31:21**, with a match second. Across the gallery, the validation-selected threshold also accepted four of 12 unsupported prompts. The results describe frame retrieval on this subset using dataset labels. The [study report](docs/bounded-study.md) gives the protocol, reproduction commands, and local visual gallery. [Aggregate results](docs/bounded-results.json)
 
 ## Run the demo
 

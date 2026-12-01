@@ -1,0 +1,69 @@
+# Five-procedure retrieval study
+
+On 561 held-out frames, combining frozen SigLIP2 text and image scores reached **14.65% mAP**, compared with **12.94%** for text and **13.30%** for images. Equal-weight fusion improved ranking on this subset by 1.71 percentage points over text. Only two procedures contributed to held-out evaluation, so the results are descriptive.
+
+## Data and procedure split
+
+The public CholecT50 Challenge Validation archive contained 1,318 PNG entries. The study retained 1,128 decodable PNGs with canonical filenames and matching annotation keys. It excluded 95 noncanonical filenames and 95 canonical images without annotation keys. Every annotated sample had a matching canonical image. Source indices remain on the 1 fps clock, including gaps. [CAMMA release and terms](https://github.com/CAMMA-public/cholect50/blob/master/docs/README-Downloads.md)
+
+| Study role | Procedures | Retained frames |
+| --- | --- | ---: |
+| Development and image references | VID68, VID70 | 407 |
+| Validation | VID73 | 160 |
+| Held-out evaluation | VID74, VID75 | 561 |
+
+This custom split is named `cholect50-challenge-val-bounded-v1`. All five procedures are training procedures under CholecT50 cross-validation fold 1. Evaluation ranks observed frames and uses their timestamps for inspection. The study leaves interval overlap and temporal modeling for contiguous data.
+
+## Queries and scoring
+
+The [query set](../configs/bounded-queries.json) contains three authored phrasings for each of 12 exact instrument–verb–target triplets and six out-of-vocabulary controls. Prompts came from development action coverage and were fixed before scoring the validation and test galleries. Relevance comes from the dataset triplet labels. The query set and relevance judgments have had no independent clinical review.
+
+Each action uses the first labeled reference frame in the development index. The matched comparison ranks the same gallery candidates for image alone, text alone, and fused scores. It excludes identical files and images within four bits of the reference's 64-bit grayscale difference hash. The held-out filter found zero matches at that threshold. Visually similar frames can still pass it.
+
+Validation selected the text weight from 0.25, 0.50, and 0.75 by mAP. It also selected a maximum-text-cosine threshold by maximizing the difference between supported and unsupported query acceptance. Both settings were saved before the held-out index was evaluated. Recall@K is the fraction of all relevant gallery frames found in the first K results. AP uses the full ranking. Hit@1 is the proportion of prompts with a relevant first result.
+
+## Held-out results
+
+Thirty prompts across ten actions had relevant held-out frames. Six action prompts had no labeled positive in the held-out gallery and joined the six out-of-vocabulary controls for the supported-versus-unsupported analysis. The image reference repeats across each action's three text phrasings, so the matched comparison uses ten distinct image references for its 30 scored prompts.
+
+| Input | mAP | Recall@1 | Recall@5 | Recall@10 | Hit@1 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Text | 12.94% | 0.27% | 1.05% | 2.01% | 16.67% |
+| Image | 13.30% | 0.51% | 2.94% | 5.05% | 20.00% |
+| Image + text | 14.65% | 0.61% | 3.58% | 6.40% | 20.00% |
+
+Text mAP was 13.72% within VID74 and 16.72% within VID75. The validation threshold of 0.1691 accepted 24 of 30 supported prompts and 4 of 12 unsupported prompts. Acceptance measures whether the best score crossed the threshold. Accurate top-ranked evidence is measured separately by Hit@1. With one validation procedure and two held out, the threshold is exploratory.
+
+![Text retrieval average precision by action, with absent actions marked](figures/bounded-actions.png)
+
+The 561-frame held-out index encoded in 11.19 seconds on a Windows machine with an RTX 4060 Laptop GPU. Model load took 9.07 seconds. The cache occupied 2.13 MB including metadata, with peak allocated GPU memory of 1.44 GiB during index building. The plotted warm-query profile uses 20 calls per input type after a warm-up. It measures local processing through ranking and excludes HTTP, browser rendering, and downloads. The [aggregate results](bounded-results.json) record the exact checkpoint, code revision, archive checksum, and index IDs.
+
+## Timestamped inspection
+
+| Query | Top result | Dataset label and outcome |
+| --- | --- | --- |
+| The gallbladder held under traction with a grasper | VID74 at 04:10 | Gallbladder retraction with a grasper. The first result matches. |
+| A grasper pulling the gallbladder out of the way | VID75 at 31:21 | A grasper holds a specimen bag. The instrument matches, but the action and target differ. A relevant result appears second. |
+
+The two phrasings refer to the same triplet and yield different top results. The local gallery generator pairs both timestamps with the original samples for inspection. Exact labels can miss plausible visual matches, and the five-procedure archive covers only a limited range of actions.
+
+## Reproduce the study
+
+Set up the [research environment](research-baseline.md) from the repository root. Download the [official Challenge Validation ZIP](https://github.com/CAMMA-public/cholect50/blob/master/docs/README-Downloads.md#cholect50-challenge-validation-set) to `data/bounded-v1/archive.zip`. Use a fresh output directory for each index and evaluation result. Switch `--device cuda` to `--device cpu` on a CPU-only machine.
+
+```sh
+python scripts/prepare_bounded.py data/bounded-v1/archive.zip data/bounded-v1/development --phase development
+sew build-index --config configs/siglip2-pilot-v1.json --sources data/bounded-v1/development/sources.json --output artifacts/bounded-development --device cuda
+python scripts/evaluate_bounded.py artifacts/bounded-development artifacts/bounded-development artifacts/bounded-validation.json --device cuda
+
+python scripts/prepare_bounded.py data/bounded-v1/archive.zip data/bounded-v1/test --phase test
+sew build-index --config configs/siglip2-pilot-v1.json --sources data/bounded-v1/test/sources.json --output artifacts/bounded-test --device cuda
+python scripts/evaluate_bounded.py artifacts/bounded-development artifacts/bounded-test artifacts/bounded-test.json --settings artifacts/bounded-validation.json --device cuda
+sew profile-index --index artifacts/bounded-test --device cuda --repetitions 20 --output artifacts/bounded-profile.json
+python scripts/summarize_bounded.py --output artifacts/bounded-results.json
+
+python -m pip install matplotlib==3.10.8
+python scripts/plot_bounded.py artifacts/bounded-results.json artifacts/figures
+```
+
+Open `artifacts/bounded-gallery.html` in a browser to inspect the two examples. To interact with all held-out samples after evaluation, run `sew research --index artifacts/bounded-test --device cuda`. The public demo uses original synthetic media and runs with `sew demo`.
