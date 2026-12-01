@@ -2,6 +2,19 @@
 
 Track implementation against the [project brief](docs/project-brief.md). Check an item when its completion criteria have been verified and its configuration and results are reproducible.
 
+## Current release target · Bounded portfolio v1
+
+Follow the [revised v1 scope](docs/v1-scope.md). The first release uses the public five-procedure archive with a named custom split. The original F1–F3 checklist below tracks the broader research roadmap.
+
+- [ ] Audit the archive's 1,318 PNG files against annotations and image decoding. Record eligible frames, action coverage, sparse gaps, and exclusions.
+- [ ] Freeze the bounded protocol with VID68/VID70 for development, VID73 for validation, and VID74/VID75 held out. Implement protocol-aware ingestion and indexing before evaluating the new split.
+- [ ] Expand the frozen-encoder index to the eligible subset and profile its actual runtime and storage.
+- [ ] Build and review 30–50 queries if action coverage supports them. Freeze candidate generation, relevance, duplicate checks, and metrics before held-out evaluation.
+- [ ] Run text and cross-procedure image retrieval. Compare image-only, text-only, and simple score fusion using validation-selected settings.
+- [ ] Evaluate abstention using validation-selected thresholds and report the small procedure counts alongside the results.
+- [ ] Generate reproducible retrieval, modality-comparison, action-coverage, and latency plots from saved outputs.
+- [ ] Add a synthetic demo recording, timestamped success/failure gallery, results tables, and a concise report to the README.
+
 ## F1 · SigLIP2 search baseline
 
 The two-procedure sparse pilot now runs real frozen-encoder text/image search with timeline review. See the [baseline guide](docs/research-baseline.md) for reproduction. Full-dataset evaluation and the temporal study remain open.

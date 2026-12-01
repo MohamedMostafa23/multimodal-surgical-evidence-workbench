@@ -6,6 +6,8 @@ Local research and education software for retrospective laparoscopic cholecystec
 
 F1 now includes a local frozen-SigLIP2 research path for text and still-image retrieval, versioned frame caches, and center-frame/mean-pooling comparisons. Follow the [research baseline guide](docs/research-baseline.md) to build the authorized two-procedure pilot and open its review UI.
 
+The [bounded v1 scope](docs/v1-scope.md) targets the public five-procedure subset, reproducible retrieval experiments, and a visual results report. Full-dataset evaluation and temporal-model training are research extensions.
+
 ## Run the demo
 
 Use Python 3.12.3. Create a virtual environment with `python -m venv .venv` and activate it with `.\.venv\Scripts\Activate.ps1` on PowerShell or `source .venv/bin/activate` on macOS or Linux.
