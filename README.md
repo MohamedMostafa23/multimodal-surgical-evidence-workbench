@@ -48,4 +48,4 @@ The types live in [contracts.py](src/surgical_workbench/contracts.py). [Local Op
 
 The fixture serves an SVG by frame ID. A local CholecT50 manifest resolves PNGs by procedure and zero-padded source index. Full sampled playback uses a 1 fps clock. The sparse pilot exposes observed samples at their original indices. See the [data feasibility record](docs/data-feasibility.md) for acquisition, fold 1, and timing assumptions.
 
-The [complete project brief](docs/project-brief.md) defines the center-frame, mean-pooling, ordered temporal, and shuffled-frame comparisons, with metrics and release criteria. F0 exercises data and playback mechanics.
+The [complete project brief](docs/project-brief.md) defines the center-frame, mean-pooling, ordered temporal, and shuffled-frame comparisons, with metrics and release criteria. The [project ToDo list](TODO.md) tracks implementation and evaluation work for F1–F3 and the corresponding CV updates. F0 exercises data and playback mechanics.
