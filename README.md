@@ -8,6 +8,8 @@ Local research and education software for retrospective laparoscopic cholecystec
 
 F1 now includes a local frozen-SigLIP2 research path for text and still-image retrieval, versioned frame caches, and center-frame/mean-pooling comparisons. Follow the [research baseline guide](docs/research-baseline.md) to build the authorized two-procedure pilot and open its review UI.
 
+The local workbench also supports text and a reference image together. Switch among text score, image score, and equal-weight fusion while keeping the same eligible candidates.
+
 ## Five-procedure study
 
 **1,128 labeled frames** across five public CholecT50 Challenge Validation procedures. Two procedures supplied image references, one set the fusion weight and abstention threshold, and two held-out procedures supplied the 561-frame retrieval gallery.

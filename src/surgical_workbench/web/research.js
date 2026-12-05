@@ -69,12 +69,16 @@ byId("play").addEventListener("click", () => {
 });
 byId("modality").addEventListener("change", () => {
   const mode = byId("modality").value;
-  byId("text-fields").hidden = mode !== "text";
-  byId("image-fields").hidden = mode !== "image";
-  byId("reference-fields").hidden = mode !== "reference";
+  const fusion = mode.startsWith("fusion-");
+  const text = mode === "text" || fusion;
+  const upload = mode.endsWith("image");
+  byId("text-fields").hidden = !text;
+  byId("image-fields").hidden = !upload;
+  byId("reference-fields").hidden = !mode.endsWith("reference");
+  byId("fusion-fields").hidden = !fusion;
   byId("image-help").hidden = mode === "text";
-  byId("query").required = mode === "text";
-  byId("image").required = byId("source-procedure").required = mode === "image";
+  byId("query").required = text;
+  byId("image").required = byId("source-procedure").required = upload;
 });
 
 function showHit(hit, rank) {
@@ -88,7 +92,8 @@ function showHit(hit, rank) {
   image.alt = "";
   const details = document.createElement("span");
   const label = document.createElement("strong");
-  label.textContent = "#" + (rank + 1) + " · cosine " + hit.score.toFixed(3);
+  const scoreLabel = hit.modality_scores ? "ranking score" : "cosine";
+  label.textContent = "#" + (rank + 1) + " · " + scoreLabel + " " + hit.score.toFixed(3);
   const interval = document.createElement("span");
   interval.className = "timecode";
   interval.textContent = clock(hit.clip.start_ms) + "–" + clock(hit.clip.end_ms);
@@ -97,6 +102,10 @@ function showHit(hit, rank) {
   const provenance = document.createElement("p");
   provenance.className = "meta";
   provenance.textContent = hit.clip.procedure_id + " · " + hit.clip.frame_ids.length + " sampled frames";
+  if (hit.modality_scores) {
+    provenance.textContent += " · text " + hit.modality_scores.text.toFixed(3)
+      + " · image " + hit.modality_scores.image.toFixed(3);
+  }
   const description = document.createElement("p");
   description.textContent = hit.description;
   const evidence = document.createElement("p");
@@ -125,9 +134,11 @@ byId("search").addEventListener("submit", async event => {
     const body = {pooling: byId("pooling").value, top_k: 5};
     if (byId("scope").value) body.procedure_id = byId("scope").value;
     const mode = byId("modality").value;
-    if (mode === "text") body.text = byId("query").value;
-    if (mode === "reference") body.image_frame_id = byId("reference").value;
-    if (mode === "image") {
+    const fusion = mode.startsWith("fusion-");
+    if (fusion) body.fusion_text_weight = Number(byId("fusion-weight").value);
+    if (mode === "text" || fusion) body.text = byId("query").value;
+    if (mode.endsWith("reference")) body.image_frame_id = byId("reference").value;
+    if (mode.endsWith("image")) {
       const file = byId("image").files[0];
       if (!file || file.size > 6_000_000) throw new Error("Choose a PNG or JPEG of up to 6 MB.");
       const data = await new Promise((resolve, reject) => {

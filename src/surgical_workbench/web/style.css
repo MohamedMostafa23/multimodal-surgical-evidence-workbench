@@ -97,5 +97,6 @@ select, #text-fields input, #image-fields input {
 #text-fields input, #image-fields input { width: 100%; margin-bottom: .75rem; }
 #image-fields label { margin-top: .75rem; }
 #reference-fields { margin-bottom: .75rem; }
+#fusion-fields { margin-bottom: .75rem; }
 #missing { padding: 3rem 1rem; text-align: center; color: var(--muted); }
 #procedure { overflow-wrap: anywhere; }

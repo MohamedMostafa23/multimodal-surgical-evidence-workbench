@@ -21,10 +21,11 @@ def register(commands) -> None:
 
     search = commands.add_parser("search-index", help="Save a raw cosine ranking from a local index")
     search.add_argument("--index", type=Path, required=True)
-    modality = search.add_mutually_exclusive_group(required=True)
-    modality.add_argument("--text")
+    search.add_argument("--text")
+    modality = search.add_mutually_exclusive_group()
     modality.add_argument("--image", type=Path)
     modality.add_argument("--reference-frame")
+    search.add_argument("--fusion-text-weight", type=float, help="Combine text and image scores on the same candidates")
     search.add_argument("--image-procedure-id")
     search.add_argument("--procedure-id")
     search.add_argument("--pooling", choices=["center", "mean"], default="mean")
@@ -63,16 +64,13 @@ def run(args) -> None:
         return
 
     index = RetrievalIndex.load(args.index)
-    encoder = None
-    if args.command == "research" or not args.reference_frame:
-        from .encoder import SiglipEncoder
-
-        encoder = SiglipEncoder(index.config, args.device)
     if args.command == "research":
         import uvicorn
 
+        from .encoder import SiglipEncoder
         from .research_api import create_app
 
+        encoder = SiglipEncoder(index.config, args.device)
         uvicorn.run(create_app(index, encoder), host="127.0.0.1", port=args.port)
         return
 
@@ -86,8 +84,14 @@ def run(args) -> None:
     query = ResearchQuery(
         text=args.text, image_frame_id=args.reference_frame, image_base64=image,
         image_procedure_id=args.image_procedure_id, procedure_id=args.procedure_id,
+        fusion_text_weight=args.fusion_text_weight,
         pooling=args.pooling, top_k=args.top_k,
     )
+    encoder = None
+    if query.text or query.image_base64:
+        from .encoder import SiglipEncoder
+
+        encoder = SiglipEncoder(index.config, args.device)
     result = index.search(query, encoder).model_dump_json(indent=2)
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)

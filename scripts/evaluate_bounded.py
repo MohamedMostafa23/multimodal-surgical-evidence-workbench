@@ -11,7 +11,7 @@ from PIL import Image
 
 from surgical_workbench.cholect50 import BOUNDED_PARTITIONS, BOUNDED_PROTOCOL
 from surgical_workbench.encoder import SiglipEncoder
-from surgical_workbench.retrieval import RetrievalIndex
+from surgical_workbench.retrieval import RetrievalIndex, fuse_scores
 
 WEIGHTS = (0.25, 0.5, 0.75)
 KS = (1, 5, 10)
@@ -116,7 +116,7 @@ def evaluate(reference, gallery, selects, probes, device, frozen):
                       "image": rank(image_scores, relevant, frames, allowed)}
             for weight in weights:
                 paired[f"fusion-{weight}"] = rank(
-                    weight * text_scores + (1 - weight) * image_scores, relevant, frames, allowed,
+                    fuse_scores(text_scores, image_scores, weight), relevant, frames, allowed,
                 )
             rows.append({
                 "action": action, "prompt": prompt, "reference": ref_frame.id,

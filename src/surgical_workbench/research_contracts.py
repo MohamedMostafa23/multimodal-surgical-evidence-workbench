@@ -29,15 +29,19 @@ class ResearchQuery(Contract):
     image_frame_id: Identifier | None = None
     image_base64: Annotated[str, StringConstraints(min_length=1, max_length=8_000_000)] | None = None
     image_procedure_id: Identifier | None = None
+    fusion_text_weight: Annotated[float, Field(ge=0, le=1, allow_inf_nan=False)] | None = None
     procedure_id: Identifier | None = None
     pooling: Literal["center", "mean"] = "mean"
     top_k: Annotated[int, Field(strict=True, ge=1, le=50)] = 5
 
     @model_validator(mode="after")
     def validate_modalities(self) -> Self:
-        supplied = sum(value is not None for value in (self.text, self.image_frame_id, self.image_base64))
-        if supplied != 1:
-            raise ValueError("Supply exactly one text query, indexed reference frame, or uploaded image")
+        images = sum(value is not None for value in (self.image_frame_id, self.image_base64))
+        if self.fusion_text_weight is not None:
+            if self.text is None or images != 1:
+                raise ValueError("Fusion requires text and exactly one image source")
+        elif images + (self.text is not None) != 1:
+            raise ValueError("Supply one input, or set fusion_text_weight to compare text and an image")
         if self.image_base64 and not self.image_procedure_id:
             raise ValueError("Uploaded images require their source procedure ID")
         if self.image_procedure_id and not self.image_base64:
@@ -45,12 +49,21 @@ class ResearchQuery(Contract):
         return self
 
 
+Cosine = Annotated[float, Field(ge=-1, le=1, allow_inf_nan=False)]
+
+
+class ModalityScores(Contract):
+    text: Cosine
+    image: Cosine
+
+
 class RetrievalHit(Contract):
     id: Identifier
     clip: Clip
     preview_frame_id: Identifier
-    score: Annotated[float, Field(ge=-1, le=1, allow_inf_nan=False)]
-    score_type: Literal["cosine_similarity"] = "cosine_similarity"
+    score: Cosine
+    score_type: Literal["cosine_similarity", "weighted_cosine_similarity"] = "cosine_similarity"
+    modality_scores: ModalityScores | None = None
     description: Text
 
     @model_validator(mode="after")
@@ -66,6 +79,7 @@ class RetrievalResponse(Contract):
     model_version: Text
     index_version: Identifier
     pooling: Literal["center", "mean"]
+    fusion_text_weight: float | None = None
     calibration: Literal["uncalibrated"] = "uncalibrated"
     query_ms: Annotated[float, Field(ge=0)]
     results: tuple[RetrievalHit, ...]

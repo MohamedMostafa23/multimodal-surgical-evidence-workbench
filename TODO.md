@@ -37,7 +37,8 @@ The two-procedure sparse pilot now runs real frozen-encoder text/image search wi
 
 ## F3 · Multimodal retrieval and flagship demo
 
-- [ ] Add image-plus-text score fusion. Compare image-only, text-only, and combined queries on the same eligible candidates and report accuracy and latency.
+- [x] Add image-plus-text score fusion to the local UI, API, and CLI. Compare image-only, text-only, and combined queries on the same eligible candidates in the bounded study.
+- [x] Measure inference latency for combined queries on a named device.
 - [ ] Implement a query-conditioned reranker over top candidates. Measure its incremental retrieval benefit and p50/p95 latency overhead on named hardware.
 - [ ] Calibrate abstention thresholds on validation and freeze them before testing. Report answerable-query coverage and confident evidence returned for unanswerable queries.
 - [ ] Extend evidence-linked template descriptions to model predictions. Validate the output schema, citation IDs, and claim support. Compare a compact LoRA decoder against templates once the baseline is established.

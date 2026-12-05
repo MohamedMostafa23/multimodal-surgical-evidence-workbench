@@ -40,7 +40,9 @@ def procedure(procedure_id, times):
 class ResearchQueryTests(unittest.TestCase):
     def test_requires_one_modality_and_image_provenance(self):
         for data in ({}, {"text": "clip", "image_frame_id": "ref"},
-                     {"image_base64": "AAAA"}, {"text": "clip", "top_k": 0}):
+                     {"image_base64": "AAAA"}, {"text": "clip", "top_k": 0},
+                     {"text": "clip", "fusion_text_weight": 0.5},
+                     {"text": "clip", "image_frame_id": "ref", "fusion_text_weight": 1.1}):
             with self.subTest(data=data), self.assertRaises(ValidationError):
                 ResearchQuery.model_validate(data)
 
@@ -93,6 +95,29 @@ class RetrievalTests(unittest.TestCase):
         self.assertEqual(result.status, "empty")
         self.assertEqual(result.reason, "no_eligible_candidates")
         self.assertEqual(result.results, ())
+
+    def test_fusion_api_compares_same_candidates_at_each_weight(self):
+        class Encoder:
+            def text(self, text):
+                return np.array([0, 1], dtype=np.float32)
+
+        with TestClient(create_app(self.index, Encoder())) as client:
+            for weight in (0, 0.5, 1):
+                with self.subTest(weight=weight):
+                    response = client.post("/api/v1/research/search", json={
+                        "text": "action", "image_frame_id": "second.f0",
+                        "pooling": "center", "fusion_text_weight": weight,
+                    })
+                    self.assertEqual(response.status_code, 200)
+                    result = response.json()
+                    self.assertEqual(result["fusion_text_weight"], weight)
+                    self.assertEqual({hit["clip"]["start_ms"] for hit in result["results"]}, {0, 1000})
+                    self.assertEqual({hit["clip"]["procedure_id"] for hit in result["results"]}, {"first"})
+                    self.assertEqual(result["results"][0]["clip"]["start_ms"], 1000 if weight == 1 else 0)
+                    for hit in result["results"]:
+                        self.assertEqual(hit["score_type"], "weighted_cosine_similarity")
+                        parts = hit["modality_scores"]
+                        self.assertAlmostEqual(hit["score"], weight * parts["text"] + (1 - weight) * parts["image"])
 
     def write_index(self, root):
         np.save(root / "frames.npy", self.vectors, allow_pickle=False)

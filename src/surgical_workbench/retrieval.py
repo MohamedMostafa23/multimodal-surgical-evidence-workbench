@@ -24,6 +24,10 @@ def unit_vectors(values: np.ndarray) -> np.ndarray:
     return values / norms
 
 
+def fuse_scores(text: np.ndarray, image: np.ndarray, text_weight: float) -> np.ndarray:
+    return text_weight * text + (1 - text_weight) * image
+
+
 def candidates(manifest: Manifest, config: EncoderConfig) -> list[Clip]:
     """Make complete windows inside contiguous observed runs, without using labels."""
     period = manifest.procedure.annotation_period_ms
@@ -117,11 +121,12 @@ class RetrievalIndex:
         started = time.perf_counter()
         excluded_procedure = query.image_procedure_id
         excluded_hash = None
+        image_vector = None
         if query.image_frame_id:
             row = self.frame_rows.get(query.image_frame_id)
             if row is None:
                 raise ValueError("Unknown reference frame")
-            vector = self.embeddings[row]
+            image_vector = self.embeddings[row]
             excluded_procedure = self.frames[row].procedure_id
             if hasattr(self, "media"):
                 excluded_hash = self.media[query.image_frame_id]["sha256"]
@@ -132,16 +137,16 @@ class RetrievalIndex:
                 with Image.open(io.BytesIO(raw)) as image:
                     if image.format not in {"PNG", "JPEG"} or image.width * image.height > 16_000_000:
                         raise ValueError("Use a PNG or JPEG with at most 16 million pixels")
-                    vector = encoder.images([image.convert("RGB")])[0]
+                    image_vector = encoder.images([image.convert("RGB")])[0]
             except (UnidentifiedImageError, Image.DecompressionBombError) as error:
                 raise ValueError("Invalid or oversized query image") from error
-        else:
-            vector = encoder.text(query.text)
-
-        vector = unit_vectors(vector)
-        if vector.shape != (self.embeddings.shape[1],):
-            raise ValueError("Query and index embedding dimensions differ")
-        scores = self.vectors[query.pooling] @ vector
+        text_scores = self.cosine_scores(query.pooling, encoder.text(query.text)) if query.text else None
+        image_scores = self.cosine_scores(query.pooling, image_vector) if image_vector is not None else None
+        weight = query.fusion_text_weight
+        scores = (
+            fuse_scores(text_scores, image_scores, weight) if weight is not None
+            else text_scores if text_scores is not None else image_scores
+        )
         eligible = []
         for row, clip in enumerate(self.clips):
             if query.procedure_id and clip.procedure_id != query.procedure_id:
@@ -159,6 +164,11 @@ class RetrievalIndex:
             clip=self.clips[row],
             preview_frame_id=self.preview_ids[row],
             score=float(np.clip(scores[row], -1, 1)),
+            score_type="weighted_cosine_similarity" if weight is not None else "cosine_similarity",
+            modality_scores={
+                "text": float(np.clip(text_scores[row], -1, 1)),
+                "image": float(np.clip(image_scores[row], -1, 1)),
+            } if weight is not None else None,
             description="Retrieved by visual-language similarity. Review the sampled frames to judge the action.",
         ) for row in ranked)
         return RetrievalResponse(
@@ -166,5 +176,12 @@ class RetrievalIndex:
             reason=None if hits else "no_eligible_candidates",
             model_version=f"{self.config.model_id}@{self.config.revision}",
             index_version=self.index_version, pooling=query.pooling,
+            fusion_text_weight=weight,
             query_ms=(time.perf_counter() - started) * 1000, results=hits,
         )
+
+    def cosine_scores(self, pooling: str, vector: np.ndarray) -> np.ndarray:
+        vector = unit_vectors(vector)
+        if vector.shape != (self.embeddings.shape[1],):
+            raise ValueError("Query and index embedding dimensions differ")
+        return self.vectors[pooling] @ vector

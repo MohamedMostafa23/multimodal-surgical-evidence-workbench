@@ -44,7 +44,7 @@ Image searches exclude every candidate from the reference procedure and candidat
 
 Candidate construction and similarity scoring use frame IDs, timestamps, and embeddings. Dataset action annotations are retained in the manifest for later evaluation and remain separate from retrieval predictions. The service returns a cosine score, stable interval ID, sampled frame IDs, preview ID, model/index versions, and a description prompting visual review.
 
-Cosine scores are uncalibrated. A ranking does not establish that the queried action is present. Validation-based abstention, action prediction, multimodal fusion, and temporal learning are tracked in the ToDo list.
+Cosine scores are uncalibrated. A ranking does not establish that the queried action is present. Choose **Text + indexed reference frame** or **Text + uploaded image** to run equal-weight score fusion. In either mode, select **Text score** or **Image score** to rerank the same candidates. Both component scores appear on each result. The local workbench filters the image's source procedure and exact file duplicates. The bounded study also used perceptual duplicate screening, as described in the [study report](bounded-study.md).
 
 ## Save raw rankings and runtime measurements
 
@@ -52,7 +52,15 @@ Cosine scores are uncalibrated. A ranking does not establish that the queried ac
 sew search-index --index artifacts/siglip2-pilot-v1 --text "a grasper retracting the gallbladder" --pooling mean --device cuda --output artifacts/text-ranking.json
 sew search-index --index artifacts/siglip2-pilot-v1 --reference-frame cholect50-challenge-val-pilot.VID68.f000016 --pooling center --output artifacts/image-ranking.json
 sew search-index --index artifacts/siglip2-pilot-v1 --image data/challenge-pilot/videos/VID68/000016.png --image-procedure-id cholect50-challenge-val-pilot.VID68 --device cuda --output artifacts/upload-ranking.json
+sew search-index --index artifacts/siglip2-pilot-v1 --text "a grasper retracting the gallbladder" --reference-frame cholect50-challenge-val-pilot.VID68.f000016 --fusion-text-weight 0.5 --device cuda --output artifacts/fusion-ranking.json
 sew profile-index --index artifacts/siglip2-pilot-v1 --device cuda --repetitions 20 --output artifacts/pilot-profile.json
 ```
 
 The profile records raw repeated latencies and p50/p95 for live text encoding, live PNG encoding, and lookup of an already cached reference embedding. It excludes HTTP, browser rendering, and downloads. Model load time, frame throughput, embedding storage, peak allocated GPU memory, and named hardware are recorded separately. Small-pilot timings serve feasibility planning. Retrieval accuracy and temporal benefit require the full evaluation protocol and reviewed query set.
+
+A follow-up profile of equal-weight fusion used the 561-frame held-out index (`siglip2-bcbfc430ec22911bf7ea`) on the RTX 4060 Laptop GPU. Each input used one warm-up and 20 timed calls. The reference came from one indexed procedure, so candidates from that procedure were excluded. Rerun `sew profile-index --index artifacts/bounded-test --device cuda --repetitions 20 --output artifacts/fusion-profile.json` to reproduce the measurements.
+
+| Combined input | Warm p50 | Warm p95 |
+| --- | ---: | ---: |
+| Text + uploaded PNG | 26.39 ms | 30.28 ms |
+| Text + cached reference | 7.38 ms | 8.18 ms |

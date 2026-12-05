@@ -16,13 +16,19 @@
     <div class="intro">
       <p class="eyebrow">RETROSPECTIVE REVIEW / RESEARCH &amp; EDUCATION</p>
       <h1>Search the sampled evidence.</h1>
-      <p>Rank observed intervals with text or a reference image. Similarity scores are uncalibrated. Inspect the frames to judge whether an action is supported.</p>
+      <p>Rank observed intervals with text, a reference image, or both. Similarity scores are uncalibrated. Inspect the frames to judge whether an action is supported.</p>
     </div>
     <form id="search">
       <div class="research-options">
         <div>
           <label for="modality">Query type</label>
-          <select id="modality"><option value="text">Text</option><option value="image">Still image</option><option value="reference">Indexed reference frame</option></select>
+          <select id="modality">
+            <option value="text">Text</option>
+            <option value="image">Still image</option>
+            <option value="reference">Indexed reference frame</option>
+            <option value="fusion-reference">Text + indexed reference frame</option>
+            <option value="fusion-image">Text + uploaded image</option>
+          </select>
         </div>
         <div>
           <label for="scope">Search scope</label>
@@ -46,6 +52,14 @@
       <div id="reference-fields" hidden>
         <label for="reference">Reference frame</label>
         <select id="reference"></select>
+      </div>
+      <div id="fusion-fields" hidden>
+        <label for="fusion-weight">Rank the same candidates by</label>
+        <select id="fusion-weight">
+          <option value="0.5">Image + text (equal weights)</option>
+          <option value="1">Text score</option>
+          <option value="0">Image score</option>
+        </select>
       </div>
       <p id="image-help" class="meta" hidden>Image searches exclude the reference procedure and exact file duplicates. A single-procedure index has no eligible results when that procedure supplies the reference. Near-duplicate review is still required for evaluation.</p>
       <button id="submit" type="submit" disabled>Find intervals →</button>

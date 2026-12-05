@@ -20,13 +20,18 @@ def profile_index(directory: Path, device: str, repetitions: int) -> dict:
     started = time.perf_counter()
     encoder = SiglipEncoder(index.config, device)
     load_seconds = time.perf_counter() - started
+    prompt = "a grasper retracting the gallbladder"
+    first = index.frames[0]
+    upload = {
+        "image_base64": base64.b64encode(index.frame_path(first.id).read_bytes()).decode(),
+        "image_procedure_id": first.procedure_id,
+    }
     queries = {
-        "text": ResearchQuery(text="a grasper retracting the gallbladder"),
-        "image": ResearchQuery(
-            image_base64=base64.b64encode(index.frame_path(index.frames[0].id).read_bytes()).decode(),
-            image_procedure_id=index.frames[0].procedure_id,
-        ),
-        "cached_reference": ResearchQuery(image_frame_id=index.frames[0].id),
+        "text": ResearchQuery(text=prompt),
+        "image": ResearchQuery(**upload),
+        "cached_reference": ResearchQuery(image_frame_id=first.id),
+        "fusion_upload": ResearchQuery(text=prompt, fusion_text_weight=0.5, **upload),
+        "fusion_cached": ResearchQuery(text=prompt, fusion_text_weight=0.5, image_frame_id=first.id),
     }
     reports = {}
     for modality, query in queries.items():
@@ -40,6 +45,8 @@ def profile_index(directory: Path, device: str, repetitions: int) -> dict:
             "input": {
                 "text": "text encoded live", "image": "PNG decoded and encoded live",
                 "cached_reference": "cached indexed reference embedding",
+                "fusion_upload": "text and PNG encoded live",
+                "fusion_cached": "text encoded live and cached reference embedding",
             }[modality],
         }
     return {
