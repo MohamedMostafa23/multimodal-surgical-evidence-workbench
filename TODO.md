@@ -6,14 +6,14 @@ Track implementation against the [project brief](docs/project-brief.md). Check a
 
 Follow the [revised v1 scope](docs/v1-scope.md). The first release uses the public five-procedure archive with a named custom split. The original F1–F3 checklist below tracks the broader research roadmap.
 
-- [x] Audit the archive's 1,318 PNG files against annotations and image decoding. Record eligible frames, action coverage, sparse gaps, and exclusions.
-- [x] Freeze the bounded protocol with VID68/VID70 for development, VID73 for validation, and VID74/VID75 held out. Implement protocol-aware ingestion and indexing before evaluating the new split.
-- [x] Expand the frozen-encoder index to the eligible subset and profile its actual runtime and storage.
-- [x] Author 36 action prompts and six unsupported controls for evaluation against dataset labels. Freeze candidate generation, relevance, duplicate checks, and metrics before held-out evaluation.
-- [x] Run text and cross-procedure image retrieval. Compare image-only, text-only, and simple score fusion using validation-selected settings.
-- [x] Evaluate abstention using validation-selected thresholds and report the small procedure counts alongside the results.
-- [x] Generate reproducible retrieval, modality-comparison, action-coverage, and latency plots from saved outputs.
-- [x] Add a synthetic demo recording, timestamped success/failure gallery, results tables, and a concise report to the README.
+- [x] **2026-12-01** Audit the archive's 1,318 PNG files against annotations and image decoding. Record eligible frames, action coverage, sparse gaps, and exclusions.
+- [x] **2026-12-01** Freeze the bounded protocol with VID68/VID70 for development, VID73 for validation, and VID74/VID75 held out. Implement protocol-aware ingestion and indexing before evaluating the new split.
+- [x] **2026-12-01** Expand the frozen-encoder index to the eligible subset and profile its actual runtime and storage.
+- [x] **2026-12-01** Author 36 action prompts and six unsupported controls for evaluation against dataset labels. Freeze candidate generation, relevance, duplicate checks, and metrics before held-out evaluation.
+- [x] **2026-12-01** Run text and cross-procedure image retrieval. Compare image-only, text-only, and simple score fusion using validation-selected settings.
+- [x] **2026-12-01** Evaluate abstention using validation-selected thresholds and report the small procedure counts alongside the results.
+- [x] **2026-12-01** Generate reproducible retrieval, modality-comparison, action-coverage, and latency plots from saved outputs.
+- [x] **2026-12-01** Add a synthetic demo recording, timestamped success/failure gallery, results tables, and a concise report to the README.
 - [ ] Seek independent clinical review of the query set and relevance judgments before broader claims.
 
 ## F1 · SigLIP2 search baseline
@@ -21,8 +21,8 @@ Follow the [revised v1 scope](docs/v1-scope.md). The first release uses the publ
 The two-procedure sparse pilot now runs real frozen-encoder text/image search with timeline review. See the [baseline guide](docs/research-baseline.md) for reproduction. Full-dataset evaluation and the temporal study remain open.
 
 - [ ] Obtain the authorized CholecT50 release and validate sampled-frame timing on training and validation procedures under the configured official fold 1 split.
-- [x] Run a small frozen SigLIP2 image/text encoder pilot. Record checkpoint terms, exact revision, preprocessing, hardware, embedding throughput, storage, and peak memory before scaling.
-- [x] Cache versioned frame embeddings and implement exact cosine search for text and still-image queries. Connect ranked intervals and preview frames to timeline seeking.
+- [x] **2026-12-01** Run a small frozen SigLIP2 image/text encoder pilot. Record checkpoint terms, exact revision, preprocessing, hardware, embedding throughput, storage, and peak memory before scaling.
+- [x] **2026-12-01** Cache versioned frame embeddings and implement exact cosine search for text and still-image queries. Connect ranked intervals and preview frames to timeline seeking.
 - [ ] Establish center-frame and mean-pooled clip baselines. Pin frame sampling, candidate windows, and index configuration in reproducible commands.
 - [ ] Implement within-video localization and cross-video retrieval evaluation. Keep image-query procedures separate from scored candidate procedures and check near-duplicates.
 - [ ] Author and independently review eligible held-out queries, targeting 100–150 with paraphrases, rare actions, multiple valid intervals, unanswerable queries, and same-instrument confusions. Record dataset labels and reviewed judgments separately.
@@ -37,8 +37,8 @@ The two-procedure sparse pilot now runs real frozen-encoder text/image search wi
 
 ## F3 · Multimodal retrieval and flagship demo
 
-- [x] Add image-plus-text score fusion to the local UI, API, and CLI. Compare image-only, text-only, and combined queries on the same eligible candidates in the bounded study.
-- [x] Measure inference latency for combined queries on a named device.
+- [x] **2026-12-05** Add image-plus-text score fusion to the local UI, API, and CLI. Compare image-only, text-only, and combined queries on the same eligible candidates in the bounded study.
+- [x] **2026-12-05** Measure inference latency for combined queries on a named device.
 - [ ] Implement a query-conditioned reranker over top candidates. Measure its incremental retrieval benefit and p50/p95 latency overhead on named hardware.
 - [ ] Calibrate abstention thresholds on validation and freeze them before testing. Report answerable-query coverage and confident evidence returned for unanswerable queries.
 - [ ] Extend evidence-linked template descriptions to model predictions. Validate the output schema, citation IDs, and claim support. Compare a compact LoRA decoder against templates once the baseline is established.
