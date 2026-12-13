@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from surgical_workbench.contracts import Manifest
-from surgical_workbench.research_contracts import EncoderConfig, ResearchQuery
+from surgical_workbench.research_contracts import EncoderConfig, ResearchQuery, TextAbstentionPolicy
 
 try:
     import numpy as np
@@ -118,6 +118,35 @@ class RetrievalTests(unittest.TestCase):
                         self.assertEqual(hit["score_type"], "weighted_cosine_similarity")
                         parts = hit["modality_scores"]
                         self.assertAlmostEqual(hit["score"], weight * parts["text"] + (1 - weight) * parts["image"])
+
+    def test_text_abstention_is_optional_and_bound_to_the_frame_index(self):
+        class Encoder:
+            def text(self, text):
+                return np.array([1, 0] if text == "strong" else [0.6, 0.8], dtype=np.float32)
+
+        config = EncoderConfig(revision="a" * 40, window_frames=1, stride_frames=1)
+        index = RetrievalIndex([procedure("first", [0])], np.array([[1, 0]]), config, "frame-index")
+        policy = TextAbstentionPolicy(index_version="frame-index", threshold=1)
+        endpoint = "/api/v1/research/search"
+        with TestClient(create_app(index, Encoder(), text_policy=policy)) as client:
+            raw = client.post(endpoint, json={"text": "weak"}).json()
+            self.assertEqual(raw["status"], "ranked")
+            withheld = client.post(endpoint, json={"text": "weak", "abstain_low_score": True}).json()
+            self.assertEqual(withheld["status"], "abstained")
+            self.assertEqual(withheld["reason"], "below_text_threshold")
+            self.assertEqual(withheld["results"], [])
+            self.assertAlmostEqual(withheld["text_abstention"]["top_score"], 0.6)
+            accepted = client.post(endpoint, json={"text": "strong", "abstain_low_score": True}).json()
+            self.assertEqual(accepted["status"], "ranked")
+            self.assertEqual(accepted["text_abstention"]["top_score"], 1)
+            for extra in ({"procedure_id": "first"}, {"image_frame_id": "first.f0", "fusion_text_weight": 0.5}):
+                invalid = client.post(endpoint, json={"text": "weak", "abstain_low_score": True, **extra})
+                self.assertEqual(invalid.status_code, 422)
+        for unavailable in (None, TextAbstentionPolicy(index_version="other-index", threshold=1)):
+            with TestClient(create_app(index, Encoder(), text_policy=unavailable)) as client:
+                self.assertEqual(client.post(endpoint, json={
+                    "text": "weak", "abstain_low_score": True,
+                }).status_code, 422)
 
     def write_index(self, root):
         np.save(root / "frames.npy", self.vectors, allow_pickle=False)

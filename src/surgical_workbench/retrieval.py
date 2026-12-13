@@ -11,7 +11,10 @@ import numpy as np
 from PIL import Image, UnidentifiedImageError
 
 from .contracts import Clip, Manifest
-from .research_contracts import EncoderConfig, ResearchQuery, RetrievalHit, RetrievalResponse
+from .research_contracts import (
+    EncoderConfig, ResearchQuery, RetrievalHit, RetrievalResponse,
+    TextAbstentionDecision, TextAbstentionPolicy,
+)
 
 
 def unit_vectors(values: np.ndarray) -> np.ndarray:
@@ -117,8 +120,15 @@ class RetrievalIndex:
             raise ValueError("Media changed since the index was built; rebuild the index")
         return path
 
-    def search(self, query: ResearchQuery, encoder=None) -> RetrievalResponse:
+    def search(
+        self, query: ResearchQuery, encoder=None, *, text_policy: TextAbstentionPolicy | None = None,
+    ) -> RetrievalResponse:
         started = time.perf_counter()
+        if query.abstain_low_score and (
+            text_policy is None or text_policy.index_version != self.index_version
+            or self.config.window_frames != 1
+        ):
+            raise ValueError("Text abstention requires a matching policy for this frame index")
         excluded_procedure = query.image_procedure_id
         excluded_hash = None
         image_vector = None
@@ -159,6 +169,14 @@ class RetrievalIndex:
                 continue
             eligible.append(row)
         ranked = sorted(eligible, key=lambda row: (-float(scores[row]), self.clips[row].id))[:query.top_k]
+        decision = None
+        withheld = False
+        if query.abstain_low_score and ranked:
+            top_score = float(np.clip(scores[ranked[0]], -1, 1))
+            decision = TextAbstentionDecision(top_score=top_score, threshold=text_policy.threshold)
+            withheld = top_score < text_policy.threshold
+            if withheld:
+                ranked = []
         hits = tuple(RetrievalHit(
             id=f"{self.index_version}.{self.clips[row].id}.{query.pooling}",
             clip=self.clips[row],
@@ -172,11 +190,12 @@ class RetrievalIndex:
             description="Retrieved by visual-language similarity. Review the sampled frames to judge the action.",
         ) for row in ranked)
         return RetrievalResponse(
-            status="ranked" if hits else "empty",
-            reason=None if hits else "no_eligible_candidates",
+            status="abstained" if withheld else ("ranked" if hits else "empty"),
+            reason="below_text_threshold" if withheld else (None if hits else "no_eligible_candidates"),
             model_version=f"{self.config.model_id}@{self.config.revision}",
             index_version=self.index_version, pooling=query.pooling,
             fusion_text_weight=weight,
+            text_abstention=decision,
             query_ms=(time.perf_counter() - started) * 1000, results=hits,
         )
 

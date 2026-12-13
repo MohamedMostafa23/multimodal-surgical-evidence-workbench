@@ -4,7 +4,7 @@ import base64
 import json
 from pathlib import Path
 
-from .research_contracts import ResearchQuery
+from .research_contracts import ResearchQuery, TextAbstentionPolicy
 
 
 def register(commands) -> None:
@@ -18,6 +18,7 @@ def register(commands) -> None:
     serve.add_argument("--index", type=Path, required=True)
     serve.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
     serve.add_argument("--port", type=int, default=8001)
+    serve.add_argument("--text-abstention-report", type=Path, help="Bounded study report for this exact index")
 
     search = commands.add_parser("search-index", help="Save a raw cosine ranking from a local index")
     search.add_argument("--index", type=Path, required=True)
@@ -32,6 +33,7 @@ def register(commands) -> None:
     search.add_argument("--top-k", type=int, default=5)
     search.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
     search.add_argument("--output", type=Path)
+    search.add_argument("--text-abstention-report", type=Path, help="Apply the matching study threshold to a text query")
 
     profile = commands.add_parser("profile-index", help="Measure a small text/image runtime pilot")
     profile.add_argument("--index", type=Path, required=True)
@@ -64,6 +66,13 @@ def run(args) -> None:
         return
 
     index = RetrievalIndex.load(args.index)
+    policy = None
+    if args.text_abstention_report:
+        report = json.loads(args.text_abstention_report.read_bytes())
+        policy = TextAbstentionPolicy(index_version=report["index_version"],
+                                      threshold=report["settings"]["text_threshold"])
+        if policy.index_version != index.index_version or index.config.window_frames != 1:
+            raise ValueError("The study report must match this frame index")
     if args.command == "research":
         import uvicorn
 
@@ -71,7 +80,7 @@ def run(args) -> None:
         from .research_api import create_app
 
         encoder = SiglipEncoder(index.config, args.device)
-        uvicorn.run(create_app(index, encoder), host="127.0.0.1", port=args.port)
+        uvicorn.run(create_app(index, encoder, text_policy=policy), host="127.0.0.1", port=args.port)
         return
 
     if args.output and args.output.exists():
@@ -86,13 +95,14 @@ def run(args) -> None:
         image_procedure_id=args.image_procedure_id, procedure_id=args.procedure_id,
         fusion_text_weight=args.fusion_text_weight,
         pooling=args.pooling, top_k=args.top_k,
+        abstain_low_score=policy is not None,
     )
     encoder = None
     if query.text or query.image_base64:
         from .encoder import SiglipEncoder
 
         encoder = SiglipEncoder(index.config, args.device)
-    result = index.search(query, encoder).model_dump_json(indent=2)
+    result = index.search(query, encoder, text_policy=policy).model_dump_json(indent=2)
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         with args.output.open("x", encoding="utf-8") as output:

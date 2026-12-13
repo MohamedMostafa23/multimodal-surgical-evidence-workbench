@@ -7,13 +7,13 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from .research_contracts import ResearchQuery, ResearchSession, RetrievalResponse
+from .research_contracts import ResearchQuery, ResearchSession, RetrievalResponse, TextAbstentionPolicy
 from .retrieval import RetrievalIndex
 
 WEB = Path(__file__).with_name("web")
 
 
-def create_app(index: RetrievalIndex, encoder) -> FastAPI:
+def create_app(index: RetrievalIndex, encoder, *, text_policy: TextAbstentionPolicy | None = None) -> FastAPI:
     app = FastAPI(title="Surgical Evidence Workbench · Research", version="0.2.0")
     app.mount("/static", StaticFiles(directory=WEB), name="static")
 
@@ -27,6 +27,7 @@ def create_app(index: RetrievalIndex, encoder) -> FastAPI:
             index_version=index.index_version,
             model_version=f"{index.config.model_id}@{index.config.revision}",
             config=index.config, manifests=index.manifests,
+            text_abstention_policy=text_policy,
         )
 
     @app.get("/api/v1/research/frames/{frame_id}")
@@ -42,7 +43,7 @@ def create_app(index: RetrievalIndex, encoder) -> FastAPI:
     @app.post("/api/v1/research/search", response_model=RetrievalResponse)
     def search(query: ResearchQuery):
         try:
-            return index.search(query, encoder)
+            return index.search(query, encoder, text_policy=text_policy)
         except (ValueError, OSError, binascii.Error) as error:
             raise HTTPException(422, str(error)) from error
 

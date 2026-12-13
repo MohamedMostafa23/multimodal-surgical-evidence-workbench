@@ -6,6 +6,8 @@ from pydantic import Field, StringConstraints, model_validator
 
 from .contracts import Clip, Contract, Identifier, Manifest, Text
 
+Cosine = Annotated[float, Field(ge=-1, le=1, allow_inf_nan=False)]
+
 
 class EncoderConfig(Contract):
     schema_version: Literal["1.0"] = "1.0"
@@ -33,6 +35,7 @@ class ResearchQuery(Contract):
     procedure_id: Identifier | None = None
     pooling: Literal["center", "mean"] = "mean"
     top_k: Annotated[int, Field(strict=True, ge=1, le=50)] = 5
+    abstain_low_score: bool = False
 
     @model_validator(mode="after")
     def validate_modalities(self) -> Self:
@@ -46,10 +49,19 @@ class ResearchQuery(Contract):
             raise ValueError("Uploaded images require their source procedure ID")
         if self.image_procedure_id and not self.image_base64:
             raise ValueError("Source procedure ID applies to an uploaded image")
+        if self.abstain_low_score and (images or self.procedure_id):
+            raise ValueError("Text abstention requires a text-only query across the entire index")
         return self
 
 
-Cosine = Annotated[float, Field(ge=-1, le=1, allow_inf_nan=False)]
+class TextAbstentionPolicy(Contract):
+    index_version: Identifier
+    threshold: Cosine
+
+
+class TextAbstentionDecision(Contract):
+    threshold: Cosine
+    top_score: Cosine
 
 
 class ModalityScores(Contract):
@@ -74,13 +86,14 @@ class RetrievalHit(Contract):
 
 
 class RetrievalResponse(Contract):
-    status: Literal["ranked", "empty"]
-    reason: Literal["no_eligible_candidates"] | None = None
+    status: Literal["ranked", "empty", "abstained"]
+    reason: Literal["no_eligible_candidates", "below_text_threshold"] | None = None
     model_version: Text
     index_version: Identifier
     pooling: Literal["center", "mean"]
     fusion_text_weight: float | None = None
     calibration: Literal["uncalibrated"] = "uncalibrated"
+    text_abstention: TextAbstentionDecision | None = None
     query_ms: Annotated[float, Field(ge=0)]
     results: tuple[RetrievalHit, ...]
 
@@ -88,8 +101,13 @@ class RetrievalResponse(Contract):
     def validate_outcome(self) -> Self:
         if self.status == "ranked" and (not self.results or self.reason is not None):
             raise ValueError("A ranked response requires results and no empty-result reason")
-        if self.status == "empty" and (self.results or self.reason is None):
+        if self.status == "empty" and (self.results or self.reason != "no_eligible_candidates"):
             raise ValueError("An empty response requires a reason and no results")
+        if self.status == "abstained" and (
+            self.results or self.reason != "below_text_threshold" or self.text_abstention is None
+            or self.text_abstention.top_score >= self.text_abstention.threshold
+        ):
+            raise ValueError("An abstention requires a score below the threshold and no results")
         return self
 
 
@@ -98,3 +116,4 @@ class ResearchSession(Contract):
     model_version: Text
     config: EncoderConfig
     manifests: tuple[Manifest, ...]
+    text_abstention_policy: TextAbstentionPolicy | None = None
