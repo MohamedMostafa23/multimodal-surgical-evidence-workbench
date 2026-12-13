@@ -9,6 +9,7 @@ let current;
 let position = 0;
 let timer;
 let hits = [];
+let textAbstentionPolicy;
 
 async function json(url, options) {
   const response = await fetch(url, options);
@@ -67,6 +68,15 @@ byId("play").addEventListener("click", () => {
     if (position >= current.procedure.duration_ms) pause();
   }, 1000);
 });
+
+function updateAbstentionControl() {
+  const available = Boolean(textAbstentionPolicy)
+    && byId("modality").value === "text" && !byId("scope").value;
+  byId("abstention-fields").hidden = !available;
+  byId("abstain").disabled = !available;
+}
+
+byId("scope").addEventListener("change", updateAbstentionControl);
 byId("modality").addEventListener("change", () => {
   const mode = byId("modality").value;
   const fusion = mode.startsWith("fusion-");
@@ -79,6 +89,7 @@ byId("modality").addEventListener("change", () => {
   byId("image-help").hidden = mode === "text";
   byId("query").required = text;
   byId("image").required = byId("source-procedure").required = upload;
+  updateAbstentionControl();
 });
 
 function showHit(hit, rank) {
@@ -132,6 +143,7 @@ byId("search").addEventListener("submit", async event => {
   byId("status").textContent = "Encoding query and ranking candidates…";
   try {
     const body = {pooling: byId("pooling").value, top_k: 5};
+    if (!byId("abstain").disabled && byId("abstain").checked) body.abstain_low_score = true;
     if (byId("scope").value) body.procedure_id = byId("scope").value;
     const mode = byId("modality").value;
     const fusion = mode.startsWith("fusion-");
@@ -155,9 +167,15 @@ byId("search").addEventListener("submit", async event => {
     });
     hits = result.results;
     hits.forEach(showHit);
-    byId("status").textContent = hits.length
-      ? hits.length + " intervals ranked in " + result.query_ms.toFixed(0) + " ms. Scores are uncalibrated."
-      : "No eligible intervals. Image searches exclude their source procedure and exact duplicates.";
+    if (result.status === "abstained") {
+      const {top_score, threshold} = result.text_abstention;
+      byId("status").textContent = "Results withheld. The top cosine score (" + top_score.toFixed(4)
+        + ") fell below the study threshold (" + threshold.toFixed(4) + ").";
+    } else {
+      byId("status").textContent = hits.length
+        ? hits.length + " intervals ranked in " + result.query_ms.toFixed(0) + " ms. Scores are uncalibrated."
+        : "No eligible intervals. Image searches exclude their source procedure and exact duplicates.";
+    }
     selectProcedure(hits.length ? hits[0].clip.procedure_id : current.procedure.id);
   } catch (error) {
     byId("status").textContent = error.message || "Search failed. Check the local service.";
@@ -169,6 +187,8 @@ byId("search").addEventListener("submit", async event => {
 try {
   const session = await json("/api/v1/research/session");
   manifests = session.manifests;
+  textAbstentionPolicy = session.text_abstention_policy;
+  updateAbstentionControl();
   manifests.forEach(manifest => {
     byId("scope").add(new Option(manifest.procedure.id, manifest.procedure.id));
     manifest.frames.forEach(frame => {

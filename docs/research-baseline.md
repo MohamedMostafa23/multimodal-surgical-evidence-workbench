@@ -64,3 +64,15 @@ A follow-up profile of equal-weight fusion used the 561-frame held-out index (`s
 | --- | ---: | ---: |
 | Text + uploaded PNG | 26.39 ms | 30.28 ms |
 | Text + cached reference | 7.38 ms | 8.18 ms |
+
+### Optional text abstention
+
+Attach the [bounded study report](bounded-results.json) to serve the validation-selected threshold with the recorded held-out index. Use the corresponding summary created by `scripts/summarize_bounded.py` for a reproduced index, since each index has its own identifier.
+
+```sh
+sew research --index artifacts/bounded-test --device cuda --port 8002 --text-abstention-report docs/bounded-results.json
+```
+
+In the workbench, select **Text** and **All indexed procedures**, then turn on **Withhold low-scoring text results**. The workbench shows the top cosine score and threshold when it withholds results. The option applies to text over the entire matching frame index. In the [bounded study](bounded-study.md), the threshold still accepted four of 12 unsupported prompts. Treat its decision as an experimental filter.
+
+To apply it in the CLI, pass `--text-abstention-report docs/bounded-results.json` to `sew search-index` with `--text` and the matching index. In the API, attach the report when starting the service and set `abstain_low_score: true` in the search request. The response includes the decision scores and returns status `abstained` with an empty result list when the top score is below the threshold.

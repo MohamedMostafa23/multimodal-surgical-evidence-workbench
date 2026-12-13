@@ -12,6 +12,7 @@ Follow the [revised v1 scope](docs/v1-scope.md). The first release uses the publ
 - [x] **2026-12-01** Author 36 action prompts and six unsupported controls for evaluation against dataset labels. Freeze candidate generation, relevance, duplicate checks, and metrics before held-out evaluation.
 - [x] **2026-12-01** Run text and cross-procedure image retrieval. Compare image-only, text-only, and simple score fusion using validation-selected settings.
 - [x] **2026-12-01** Evaluate abstention using validation-selected thresholds and report the small procedure counts alongside the results.
+- [x] **2026-12-13** Serve optional text abstention using the matching bounded study report. Expose the decision in the local UI, API, and CLI.
 - [x] **2026-12-01** Generate reproducible retrieval, modality-comparison, action-coverage, and latency plots from saved outputs.
 - [x] **2026-12-01** Add a synthetic demo recording, timestamped success/failure gallery, results tables, and a concise report to the README.
 - [ ] Seek independent clinical review of the query set and relevance judgments before broader claims.

@@ -62,6 +62,12 @@
         </select>
       </div>
       <p id="image-help" class="meta" hidden>Image searches exclude the reference procedure and exact file duplicates. A single-procedure index has no eligible results when that procedure supplies the reference. Near-duplicate review is still required for evaluation.</p>
+      <div id="abstention-fields" hidden>
+        <label><input id="abstain" type="checkbox" aria-describedby="abstention-help" disabled>
+          Withhold low-scoring text results
+        </label>
+        <p id="abstention-help" class="meta">Uses the bounded study threshold. Similarity scores remain uncalibrated.</p>
+      </div>
       <button id="submit" type="submit" disabled>Find intervals →</button>
     </form>
     <div class="review">
