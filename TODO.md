@@ -15,7 +15,21 @@ Follow the [revised v1 scope](docs/v1-scope.md). The first release uses the publ
 - [x] **2026-12-13** Serve optional text abstention using the matching bounded study report. Expose the decision in the local UI, API, and CLI.
 - [x] **2026-12-01** Generate reproducible retrieval, modality-comparison, action-coverage, and latency plots from saved outputs.
 - [x] **2026-12-01** Add a synthetic demo recording, timestamped success/failure gallery, results tables, and a concise report to the README.
-- [ ] Seek independent clinical review of the query set and relevance judgments before broader claims.
+
+### Release checks through 2026-12-20
+
+- [x] **2026-12-13** Audit the checklist against the shipped workbench, [study report](docs/bounded-study.md), [results](docs/bounded-results.json), and demo assets. Record the remaining release checks here.
+- [ ] Show the source and availability of dataset action annotations when reviewing a retrieved frame.
+- [ ] Verify text, image, fusion, and abstention end to end using the recorded bounded index.
+- [ ] Record first-query latency alongside warm query measurements on the named hardware, with model loading reported separately.
+- [ ] Replay validation and held-out evaluation from the frozen settings and verify the figure inputs against the recorded run.
+- [ ] Install from a clean checkout, run the CPU tests, and verify synthetic demo playback.
+- [ ] Review the public README, walkthrough, and study report together for consistency and reproducibility.
+- [ ] Resolve remaining bounded release issues and verify the final GitHub commit and CI.
+
+### External follow-up
+
+- [ ] Obtain independent clinical review of the queries and relevance judgments before making broader claims. The bounded report uses dataset labels and records the review as pending.
 
 ## F1 · SigLIP2 search baseline
 
