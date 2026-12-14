@@ -19,7 +19,7 @@ Follow the [revised v1 scope](docs/v1-scope.md). The first release uses the publ
 ### Release checks through 2026-12-20
 
 - [x] **2026-12-13** Audit the checklist against the shipped workbench, [study report](docs/bounded-study.md), [results](docs/bounded-results.json), and demo assets. Record the remaining release checks here.
-- [ ] Show the source and availability of dataset action annotations when reviewing a retrieved frame.
+- [x] **2026-12-14** Show the source and availability of dataset action annotations when reviewing a retrieved frame.
 - [ ] Verify text, image, fusion, and abstention end to end using the recorded bounded index.
 - [ ] Record first-query latency alongside warm query measurements on the named hardware, with model loading reported separately.
 - [ ] Replay validation and held-out evaluation from the frozen settings and verify the figure inputs against the recorded run.

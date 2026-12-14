@@ -65,6 +65,10 @@ A follow-up profile of equal-weight fusion used the 561-frame held-out index (`s
 | Text + uploaded PNG | 26.39 ms | 30.28 ms |
 | Text + cached reference | 7.38 ms | 8.18 ms |
 
+### Inspect dataset annotations
+
+Select a search result or move the timeline to see the action triplets recorded for the current sample. The panel names the CholecT50 protocol and source frame index. It distinguishes a sampled frame with no recorded triplets from a timestamp without a sample. The panel displays source labels alongside the media, while retrieval ranks independent model scores.
+
 ### Optional text abstention
 
 Attach the [bounded study report](bounded-results.json) to serve the validation-selected threshold with the recorded held-out index. Use the corresponding summary created by `scripts/summarize_bounded.py` for a reproduced index, since each index has its own identifier.

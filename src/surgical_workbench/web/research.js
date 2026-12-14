@@ -23,6 +23,27 @@ function pause() {
   byId("play").textContent = "Play";
 }
 
+function showAnnotations(frame) {
+  const list = byId("annotation-actions");
+  const actions = frame?.actions ?? [];
+  byId("annotation-source").textContent = "CholecT50 · " + current.procedure.dataset
+    + (frame ? " · source frame " + frame.source_index : "");
+  const state = byId("annotation-state");
+  state.hidden = actions.length > 0;
+  state.textContent = frame
+    ? "This sampled frame has no recorded action triplets."
+    : "Annotations are unavailable because this timestamp has no sampled frame.";
+  list.replaceChildren();
+  list.hidden = actions.length === 0;
+  for (const {instrument, verb, target} of actions) {
+    const item = document.createElement("li");
+    const action = verb === "null_verb" ? "verb unlabeled" : verb;
+    const anatomy = target === "null_target" ? "target unlabeled" : target;
+    item.textContent = [instrument, action, anatomy].map(label => label.replaceAll("_", " ")).join(" / ");
+    list.append(item);
+  }
+}
+
 function seek(time) {
   position = time;
   const frame = current.frames.find(item => item.timestamp_ms === time);
@@ -32,6 +53,7 @@ function seek(time) {
     byId("frame").src = frameUrl(frame.id);
     byId("frame").alt = "Observed sample at " + clock(time) + " in " + current.procedure.id;
   }
+  showAnnotations(frame);
   byId("seek").value = String(time);
   byId("seek").setAttribute("aria-valuetext", clock(time));
   byId("position").textContent = clock(time) + " / " + clock(current.procedure.duration_ms);

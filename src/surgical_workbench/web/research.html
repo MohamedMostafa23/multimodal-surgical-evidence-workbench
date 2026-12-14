@@ -83,6 +83,12 @@
           <input type="range" id="seek" min="0" max="0" step="1000" value="0" aria-label="Procedure timeline" disabled>
           <div class="controls"><button type="button" id="play" disabled>Play</button><span id="position"></span></div>
         </div>
+        <section class="frame-annotations" aria-labelledby="annotations-heading">
+          <h3 id="annotations-heading">Dataset annotations</h3>
+          <p id="annotation-source" class="meta">CholecT50 labels for the selected sample</p>
+          <p id="annotation-state" class="meta"></p>
+          <ul id="annotation-actions" hidden></ul>
+        </section>
       </section>
       <section class="panel evidence">
         <header class="panel-heading"><div><p class="eyebrow">02 / RETRIEVAL</p><h2>Ranked intervals</h2></div></header>
