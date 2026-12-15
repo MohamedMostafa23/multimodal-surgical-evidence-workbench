@@ -20,7 +20,7 @@ Follow the [revised v1 scope](docs/v1-scope.md). The first release uses the publ
 
 - [x] **2026-12-13** Audit the checklist against the shipped workbench, [study report](docs/bounded-study.md), [results](docs/bounded-results.json), and demo assets. Record the remaining release checks here.
 - [x] **2026-12-14** Show the source and availability of dataset action annotations when reviewing a retrieved frame.
-- [ ] Verify text, image, fusion, and abstention end to end using the recorded bounded index.
+- [x] **2026-12-15** Verify text, image, fusion, and abstention in Chrome using the recorded bounded index. Document [timestamp checks and a fusion error](docs/bounded-study.md#browser-verification--2026-12-15).
 - [ ] Record first-query latency alongside warm query measurements on the named hardware, with model loading reported separately.
 - [ ] Replay validation and held-out evaluation from the frozen settings and verify the figure inputs against the recorded run.
 - [ ] Install from a clean checkout, run the CPU tests, and verify synthetic demo playback.

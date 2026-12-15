@@ -67,3 +67,23 @@ python scripts/plot_bounded.py artifacts/bounded-results.json artifacts/figures
 ```
 
 Open `artifacts/bounded-gallery.html` in a browser to inspect the two examples. To interact with all held-out samples after evaluation, run `sew research --index artifacts/bounded-test --device cuda`. The public demo uses original synthetic media and runs with `sew demo`.
+
+## Browser verification · 2026-12-15
+
+Tested in Chrome at revision `9a1b31e` with index `siglip2-bcbfc430ec22911bf7ea`. To replay locally with the recorded index and threshold, run
+
+```sh
+sew research --index artifacts/bounded-test --device cuda --text-abstention-report docs/bounded-results.json
+```
+
+Select all procedures and mean pooling. Use “The gallbladder held under traction with a grasper” for text and VID74 at 00:06 for the indexed image. Click the first result after each search and compare its start with the player and dataset annotations.
+
+| Search | Observed first result | Dataset action at the selected sample |
+| --- | --- | --- |
+| Text with withholding enabled | VID74 04:10, cosine 0.177 | grasper / retract / gallbladder |
+| Indexed image | VID75 11:21, cosine 0.970 | grasper / retract / gallbladder |
+| Equal-weight text and image | VID75 30:24, score 0.568 | grasper / grasp / specimen bag and grasper / pack / gallbladder |
+
+All three clicks sought to the displayed start. Seeking to VID74 00:00 cleared the action list and showed that the sample was missing. Both image-based searches excluded VID74 from all five results. With text withholding enabled, “A needle driver placing a skin suture” cleared the previous results and returned no intervals (0.1601 below 0.1691).
+
+The fused result illustrates a same-instrument error. Its text score of 0.170 and image score of 0.966 put a packing scene ahead of the retraction match found by image alone. This is a post-evaluation interface check against dataset labels, separate from the frozen metrics and pending independent review.
