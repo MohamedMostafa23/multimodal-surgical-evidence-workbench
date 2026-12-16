@@ -38,6 +38,29 @@ Text mAP was 13.72% within VID74 and 16.72% within VID75. The validation thresho
 
 The 561-frame held-out index encoded in 11.19 seconds on a Windows machine with an RTX 4060 Laptop GPU. Model load took 9.07 seconds. The cache occupied 2.13 MB including metadata, with peak allocated GPU memory of 1.44 GiB during index building. The plotted warm-query profile uses 20 calls per input type after a warm-up. It measures local processing through ranking and excludes HTTP, browser rendering, and downloads. The [aggregate results](bounded-results.json) record the exact checkpoint, code revision, archive checksum, and index IDs.
 
+## First and warm queries
+
+On 2026-12-16 we ran each mode in a fresh Python process on Windows 11 with an AMD Ryzen 7 7840HS and NVIDIA GeForce RTX 4060 Laptop GPU. Each process loaded the same 561-frame VID74/VID75 index and locally cached SigLIP2 checkpoint. The [timing samples](query-timings.json) include the Git source tree ID (`git rev-parse HEAD:src` at this revision), checkpoint and index ID. This follow-up leaves the original study plot unchanged.
+
+| Mode | Index load (ms) | Model load (s) | First query (ms) | Warm p50 (ms) | Warm p95 (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `text` | 63.2 | 10.00 | 648.39 | 20.70 | 24.50 |
+| `image` | 29.7 | 7.53 | 706.46 | 59.64 | 68.49 |
+| `cached_reference` | 31.4 | 6.98 | 1.30 | 0.34 | 0.55 |
+| `fusion_upload` | 39.5 | 7.47 | 573.25 | 66.70 | 79.00 |
+| `fusion_cached` | 35.1 | 7.14 | 332.94 | 19.53 | 21.65 |
+
+The first query is one observation after loading. Warm percentiles use the next 20 calls with identical inputs. Operating system caches remained available. Timings exclude imports, file reading for the query PNG, request construction, network and rendering. Uploaded images include decoding and vision inference. Cached references reuse an embedding and need no vision inference, although the harness always loads the model. Fusion weights text and image equally.
+
+To repeat with the local checkpoint and a fresh output directory, run in PowerShell with the research environment active.
+
+```powershell
+$env:HF_HUB_OFFLINE = '1'
+foreach ($mode in 'text','image','cached_reference','fusion_upload','fusion_cached') {
+    sew profile-index --index artifacts/bounded-test --device cuda --repetitions 20 --modality $mode --output "artifacts/timings/$mode.json"
+}
+```
+
 ## Timestamped inspection
 
 | Query | Top result | Dataset label and outcome |

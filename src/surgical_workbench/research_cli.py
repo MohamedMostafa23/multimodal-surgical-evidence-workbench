@@ -7,6 +7,9 @@ from pathlib import Path
 from .research_contracts import ResearchQuery, TextAbstentionPolicy
 
 
+PROFILE_MODES = ("text", "image", "cached_reference", "fusion_upload", "fusion_cached")
+
+
 def register(commands) -> None:
     build = commands.add_parser("build-index", help="Cache frozen SigLIP2 frame embeddings")
     build.add_argument("--config", type=Path, required=True)
@@ -39,6 +42,8 @@ def register(commands) -> None:
     profile.add_argument("--index", type=Path, required=True)
     profile.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
     profile.add_argument("--repetitions", type=int, default=20)
+    profile.add_argument("--modality", choices=PROFILE_MODES,
+                         help="Run one mode in isolation for first-query timing")
     profile.add_argument("--output", type=Path, required=True)
 
 
@@ -58,7 +63,7 @@ def run(args) -> None:
             raise ValueError("Repetitions must be between 1 and 1000")
         if args.output.exists():
             raise FileExistsError(args.output)
-        report = profile_index(args.index, args.device, args.repetitions)
+        report = profile_index(args.index, args.device, args.repetitions, args.modality)
         args.output.parent.mkdir(parents=True, exist_ok=True)
         with args.output.open("x", encoding="utf-8") as output:
             output.write(json.dumps(report, indent=2) + "\n")
