@@ -59,6 +59,29 @@ def gallery(items, index):
     )
 
 
+def summarize(test, validation, development, evaluation, profile, selected):
+    summary = {key: value for key, value in test.items() if key != "rows"}
+    summary["paired"] = test["paired"].copy()
+    summary["paired"]["fusion"] = summary["paired"].pop(f"fusion-{test['settings']['text_weight']}")
+    summary["protocol"] = development["protocol"]
+    summary["archive_sha256"] = development["archive_sha256"]
+    summary["audit"] = {k: v.copy() for k, v in (development["procedures"] | evaluation["procedures"]).items()}
+    for row in summary["audit"].values():
+        row["distinct_actions"] = len(row.pop("action_frame_counts"))
+    summary["duplicate_exclusions_by_action"] = {
+        row["action"]: row["duplicate_exclusions"] for row in test["rows"]
+    }
+    summary["validation"] = {key: validation[key] for key in ("paired", "abstention", "index_build")}
+    summary["gallery"] = selected
+    summary["latency_ms"] = {
+        label: {name: profile["queries"][key][f"{name}_ms"] for name in ("p50", "p95")}
+        for label, key in (("Text", "text"), ("Uploaded PNG", "image"), ("Cached reference", "cached_reference"))
+    }
+    summary["profile_index_bytes"] = profile["index_bytes"]
+    summary["profile_model_load_seconds"] = profile["model_load_seconds"]
+    return summary
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path("data/bounded-v1"))
@@ -77,23 +100,6 @@ if __name__ == "__main__":
         parser.error("Profile, results, and gallery must use the same test index")
     selected = examples(test, index)
     (args.runs / "bounded-gallery.html").write_text(gallery(selected, index), encoding="utf-8")
-    summary = {key: value for key, value in test.items() if key != "rows"}
-    summary["paired"]["fusion"] = summary["paired"].pop(f"fusion-{test['settings']['text_weight']}")
-    summary["protocol"] = development["protocol"]
-    summary["archive_sha256"] = development["archive_sha256"]
-    summary["audit"] = development["procedures"] | evaluation["procedures"]
-    for row in summary["audit"].values():
-        row["distinct_actions"] = len(row.pop("action_frame_counts"))
-    summary["duplicate_exclusions_by_action"] = {
-        row["action"]: row["duplicate_exclusions"] for row in test["rows"]
-    }
-    summary["validation"] = {key: validation[key] for key in ("paired", "abstention", "index_build")}
-    summary["gallery"] = selected
-    summary["latency_ms"] = {
-        label: {name: profile["queries"][key][f"{name}_ms"] for name in ("p50", "p95")}
-        for label, key in (("Text", "text"), ("Uploaded PNG", "image"), ("Cached reference", "cached_reference"))
-    }
-    summary["profile_index_bytes"] = profile["index_bytes"]
-    summary["profile_model_load_seconds"] = profile["model_load_seconds"]
+    summary = summarize(test, validation, development, evaluation, profile, selected)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")

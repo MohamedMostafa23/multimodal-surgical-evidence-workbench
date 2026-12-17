@@ -91,6 +91,22 @@ python scripts/plot_bounded.py artifacts/bounded-results.json artifacts/figures
 
 Open `artifacts/bounded-gallery.html` in a browser to inspect the two examples. To interact with all held-out samples after evaluation, run `sew research --index artifacts/bounded-test --device cuda`. The public demo uses original synthetic media and runs with `sew demo`.
 
+## Frozen replay
+
+On 2026-12-17, the evaluator at `7814c06` reran validation on VID73 using the existing embeddings. It reproduced the text weight (0.5) and abstention threshold (0.16909541189670563). We applied those settings unchanged to VID74 and VID75. All 36 prompt rows per split matched the recorded reports exactly, including stored rankings and scores. The held-out matched comparison covers 30 prompts with positives. Text, image and fusion mAP remained 0.1294, 0.1330 and 0.1465.
+
+The verifier rebuilt the public summary from the replay, archive audits, held-out index and original warm profile. Only the evaluator's variable `text_query_ms` field was excluded. The latency figure uses the original profile, separate from the December 16 timings. All three PNGs matched byte for byte with Matplotlib 3.10.8 on Windows. Rendering differences on other platforms can fail the byte check even when the data matches.
+
+With the original local runs, audits, checkpoint and indexes available, use fresh output names to preserve the recorded evidence.
+
+```sh
+python scripts/evaluate_bounded.py artifacts/bounded-development artifacts/bounded-development artifacts/replay-validation.json --device cuda
+python scripts/evaluate_bounded.py artifacts/bounded-development artifacts/bounded-test artifacts/replay-test.json --settings artifacts/replay-validation.json --device cuda
+python scripts/verify_bounded.py artifacts/replay-validation.json artifacts/replay-test.json
+```
+
+The verifier prints SHA-256 hashes for the matched files. To regenerate just the figures from public data, run `python scripts/plot_bounded.py docs/bounded-results.json artifacts/figures`.
+
 ## Browser verification · 2026-12-15
 
 Tested in Chrome at revision `9a1b31e` with index `siglip2-bcbfc430ec22911bf7ea`. To replay locally with the recorded index and threshold, run
