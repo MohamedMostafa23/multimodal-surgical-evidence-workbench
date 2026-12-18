@@ -38,10 +38,18 @@ sew demo
 
 Open [the local workbench](http://127.0.0.1:8000). Select **Clip · duct** and click the second result to seek to **00:17**. The timeline marks both matching intervals. Each card shows its preview, interval, supporting-frame count, and evidence ID. **Clip · artery** exercises a same-instrument distractor. **Try an unsupported query** exercises abstention. Playback advances at one schematic frame per second.
 
+### Verify the installation
+
+Press Ctrl+C to stop the server. In the same environment, validate the fixture and install the two extra packages used by the CPU tests. The demo runs without them, but the retrieval and profiling tests will skip.
+
 ```sh
-python -m unittest discover -s tests -v
 sew validate src/surgical_workbench/demo.json
+python -m pip install numpy==2.2.2 pillow==11.1.0
+python -m pip check
+python -m unittest discover -s tests -v
 ```
+
+Expect `demo-01: 22 frames, 4 clips` and a passing test suite with no skips. No GPU, checkpoint or surgical media is required.
 
 ## Architecture
 
