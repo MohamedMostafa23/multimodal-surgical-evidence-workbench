@@ -1,5 +1,7 @@
 # Five-procedure retrieval study
 
+Does a reference image improve text retrieval when all methods rank the same eligible frames?
+
 On 561 held-out frames, combining frozen SigLIP2 text and image scores reached **14.65% mAP**, compared with **12.94%** for text and **13.30%** for images. Equal-weight fusion improved ranking on this subset by 1.71 percentage points over text. Only two procedures contributed to held-out evaluation, so the results are descriptive.
 
 ## Data and procedure split
@@ -32,11 +34,19 @@ Thirty prompts across ten actions had relevant held-out frames. Six action promp
 | Image | 13.30% | 0.51% | 2.94% | 5.05% | 20.00% |
 | Image + text | 14.65% | 0.61% | 3.58% | 6.40% | 20.00% |
 
-Text mAP was 13.72% within VID74 and 16.72% within VID75. The validation threshold of 0.1691 accepted 24 of 30 supported prompts and 4 of 12 unsupported prompts. Acceptance measures whether the best score crossed the threshold. Accurate top-ranked evidence is measured separately by Hit@1. With one validation procedure and two held out, the threshold is exploratory.
+Fusion and image search each placed a relevant frame first for 6 of 30 prompts. Text did so for 5 of 30. Fusion improved average precision while leaving the number of first-place matches unchanged relative to image search. The [browser example](#browser-verification--2026-12-15) shows a case where adding text displaced a correct image match.
+
+Within-procedure text mAP was 13.72% for VID74 (30 answerable prompts) and 16.72% for VID75 (27). The eligible prompts differ between procedures.
 
 ![Text retrieval average precision by action, with absent actions marked](figures/bounded-actions.png)
 
-The 561-frame held-out index encoded in 11.19 seconds on a Windows machine with an RTX 4060 Laptop GPU. Model load took 9.07 seconds. The cache occupied 2.13 MB including metadata, with peak allocated GPU memory of 1.44 GiB during index building. The plotted warm-query profile uses 20 calls per input type after a warm-up. It measures local processing through ranking and excludes HTTP, browser rendering, and downloads. The [aggregate results](bounded-results.json) record the exact checkpoint, code revision, archive checksum, and index IDs.
+### Abstention
+
+The validation threshold of 0.1691 accepted 24 of 30 supported prompts and 4 of 12 unsupported prompts. Acceptance measures whether the best score crossed the threshold. Accurate top-ranked evidence is measured separately by Hit@1. With one validation procedure and two held out, the threshold is exploratory.
+
+## Index performance
+
+The 561-frame held-out index encoded in 11.19 seconds on a Windows machine with an RTX 4060 Laptop GPU. Model load took 9.07 seconds. The cache occupied 2.13 MB including metadata, with peak allocated GPU memory of 1.44 GiB during index building. The [original warm-query plot](figures/bounded-latency.png) uses 20 calls per input type after a warm-up. It measures local processing through ranking and excludes HTTP, browser rendering, and downloads. The [aggregate results](bounded-results.json) record the exact checkpoint, index build revision, archive checksum, and index IDs.
 
 ## First and warm queries
 
@@ -105,7 +115,7 @@ python scripts/evaluate_bounded.py artifacts/bounded-development artifacts/bound
 python scripts/verify_bounded.py artifacts/replay-validation.json artifacts/replay-test.json
 ```
 
-The verifier prints SHA-256 hashes for the matched files. To regenerate just the figures from public data, run `python scripts/plot_bounded.py docs/bounded-results.json artifacts/figures`.
+The verifier prints SHA-256 hashes for the matched files. With Matplotlib 3.10.8 and NumPy installed, regenerate just the figures from public data with `python scripts/plot_bounded.py docs/bounded-results.json artifacts/figures`.
 
 ## Browser verification · 2026-12-15
 

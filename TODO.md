@@ -24,7 +24,7 @@ Follow the [revised v1 scope](docs/v1-scope.md). The first release uses the publ
 - [x] **2026-12-16** Record [first-query latency alongside warm query measurements](docs/bounded-study.md#first-and-warm-queries) on the named hardware, with model loading reported separately.
 - [x] **2026-12-17** [Replay validation and held-out evaluation](docs/bounded-study.md#frozen-replay) from the frozen settings and verify the figure inputs against the recorded run.
 - [x] **2026-12-18** [Verify a fresh installation](README.md#verify-the-installation) of `7696bea` on Windows with Python 3.12.3. All 18 CPU tests passed. Chrome confirmed the 00:17 seek, 1 fps playback, automatic stop at 00:22, restart, pause, artery search and abstention.
-- [ ] Review the public README, walkthrough, and study report together for consistency and reproducibility.
+- [x] **2026-12-19** Check the [walkthrough timestamps](README.md#synthetic-walkthrough) against the recording and reconcile the README and [study report](docs/bounded-study.md) with the saved metrics and procedure split.
 - [ ] Resolve remaining bounded release issues and verify the final GitHub commit and CI.
 
 ### External follow-up

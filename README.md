@@ -1,18 +1,26 @@
-# Surgical Evidence Workbench
+# Multimodal Surgical Evidence Workbench
 
-Local research and education software for retrospective laparoscopic cholecystectomy review. F0 uses original schematic frames and a deterministic fixture-label matcher.
+Search laparoscopic cholecystectomy footage with text, a still image, or both. Select a result to inspect the timestamp, source frame and dataset annotations. This local workbench is for retrospective research and education.
+
+[Run the synthetic demo](#run-the-demo) · [Read the study](docs/bounded-study.md) · [Inspect the results](docs/bounded-results.json) · [Reproduce the experiment](docs/bounded-study.md#reproduce-the-study)
 
 ![Synthetic review with cystic duct evidence selected](docs/demo.png)
 
-[Watch the synthetic walkthrough](docs/synthetic-demo.webm). The recording shows a search, a jump to 00:17, and the response to an unsupported query.
+### Synthetic walkthrough
 
-F1 now includes a local frozen-SigLIP2 research path for text and still-image retrieval, versioned frame caches, and center-frame/mean-pooling comparisons. Follow the [research baseline guide](docs/research-baseline.md) to build the authorized two-procedure pilot and open its review UI.
+[Watch the 27-second recording](docs/synthetic-demo.webm). The public demo matches a fixed vocabulary against original schematic labels. It runs locally without surgical media or model weights.
 
-The local workbench also supports text and a reference image together. Switch among text score, image score, and equal-weight fusion while keeping the same eligible candidates.
+| Recording time | What to look for |
+| --- | --- |
+| 00:09 | **Clip · duct** returns two intervals, 00:06–00:10 and 00:17–00:20 on the procedure clock. |
+| 00:15 | Selecting the second card seeks to procedure frame 17. Three frames support this interval. |
+| 00:26 | “Where was the liver sutured?” clears the results and displays an insufficient-evidence message. |
 
 ## Five-procedure study
 
-**1,128 labeled frames** across five public CholecT50 Challenge Validation procedures. Two procedures supplied image references, one set the fusion weight and abstention threshold, and two held-out procedures supplied the 561-frame retrieval gallery.
+**Does adding a reference image improve text retrieval?** The [research service](docs/research-baseline.md) uses frozen SigLIP2 encoders and exact cosine search. The study compared text, image and equal-weight fusion on identical eligible candidates.
+
+The custom split `cholect50-challenge-val-bounded-v1` retained **1,128 labeled frames** from five CholecT50 Challenge Validation procedures. VID68 and VID70 supplied image references. VID73 determined the fusion weight and text threshold. VID74 and VID75 supplied the **561 held-out frames**. The comparison covers 30 answerable prompts across ten actions, with one reference image per action.
 
 | Input | Held-out mAP | Recall@10 | Hit@1 |
 | --- | ---: | ---: | ---: |
@@ -20,11 +28,21 @@ The local workbench also supports text and a reference image together. Switch am
 | Image | 13.30% | 5.05% | 20.00% |
 | Image + text | **14.65%** | **6.40%** | 20.00% |
 
+Fusion raised mean average precision by **1.71 percentage points** over text. Its first result matched the requested action for **6 of 30 prompts**, tied with image search and one ahead of text. Recall@10 measures the fraction of all relevant frames recovered in ten results, averaged across prompts.
+
 ![Held-out retrieval scores by modality and eligible frame counts by procedure](docs/figures/bounded-retrieval.png)
+
+### Where retrieval failed
+
+Two phrasings of the same gallbladder retraction request produced different first results. One found retraction at **VID74 04:10**. The other found a grasper holding a specimen bag at **VID75 31:21**, with a relevant frame second. [Compare the exact prompts](docs/bounded-study.md#timestamped-inspection).
+
+The text threshold accepted 24 of 30 supported prompts and **4 of 12 unsupported prompts**. A high score alone cannot establish that the action occurred. These exploratory results use dataset labels on two held-out procedures. Independent clinical review is pending. Sparse samples support frame retrieval here. The [temporal transformer study](docs/project-brief.md) remains future work.
+
+### Local performance
 
 ![Warm query latency by input, including live text and PNG encoding](docs/figures/bounded-latency.png)
 
-The same gallbladder retraction request ranked a matching frame first at **VID74 04:10** in one phrasing. Another phrasing ranked a grasper holding a specimen bag first at **VID75 31:21**, with a match second. Across the gallery, the validation-selected threshold also accepted four of 12 unsupported prompts. The results describe frame retrieval on this subset using dataset labels. The [study report](docs/bounded-study.md) gives the protocol, reproduction commands, and local visual gallery. [Aggregate results](docs/bounded-results.json)
+The chart uses the original warm profile on an RTX 4060 Laptop GPU. A [separate five-mode benchmark](docs/bounded-study.md#first-and-warm-queries) measures model loading, first queries and warm latency for uploaded and cached images, including fusion.
 
 ## Run the demo
 
@@ -64,14 +82,18 @@ flowchart LR
     Ingest --> Pilot["Local manifest and optional sample review"]
     Pilot --> Encoder["Pinned frozen SigLIP2"]
     Encoder --> Cache["Per-frame embedding cache"]
-    Cache --> Cosine["Fixed windows and exact cosine retrieval"]
-    Queries["Text or still-image query"] --> Encoder
-    Cosine --> ResearchUI["Local research timeline"]
+    Cache -->|gallery| Cosine["Fixed windows and exact cosine retrieval"]
+    Queries["Text and/or uploaded image"] --> Encoder
+    Encoder -->|query vectors| Cosine
+    Cache -->|indexed reference| Cosine
+    Cosine --> Scores["Single score or weighted fusion"]
+    Scores --> Review["Ranked frames or optional text abstention"]
+    Review --> ResearchUI["FastAPI and local research timeline"]
 ```
 
 ## Data contract
 
-The types live in [contracts.py](src/surgical_workbench/contracts.py). [Local OpenAPI](http://127.0.0.1:8000/docs) exposes the request and response schemas.
+The [procedure and demo contracts](src/surgical_workbench/contracts.py) define the conventions below. The [research contracts](src/surgical_workbench/research_contracts.py) also cover uploaded images, fusion weights, similarity scores and text abstention. [Local OpenAPI](http://127.0.0.1:8000/docs) exposes the request and response schemas.
 
 | Entity | v1.0 convention |
 | --- | --- |
@@ -83,4 +105,4 @@ The types live in [contracts.py](src/surgical_workbench/contracts.py). [Local Op
 
 The fixture serves an SVG by frame ID. A local CholecT50 manifest resolves PNGs by procedure and zero-padded source index. Full sampled playback uses a 1 fps clock. The sparse pilot exposes observed samples at their original indices. See the [data feasibility record](docs/data-feasibility.md) for acquisition, fold 1, and timing assumptions.
 
-The [complete project brief](docs/project-brief.md) defines the center-frame, mean-pooling, ordered temporal, and shuffled-frame comparisons, with metrics and release criteria. The [project ToDo list](TODO.md) tracks implementation and evaluation work for F1–F3 and the corresponding CV updates. F0 exercises data and playback mechanics.
+See the [v1 scope](docs/v1-scope.md) for the five-procedure release, the [checklist](TODO.md) for dated progress and the [project brief](docs/project-brief.md) for the planned center-frame, mean-pooling, ordered and shuffled temporal comparisons.
