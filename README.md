@@ -20,7 +20,15 @@ Search laparoscopic cholecystectomy footage with text, a still image, or both. S
 
 **Does adding a reference image improve text retrieval?** The [research service](docs/research-baseline.md) uses frozen SigLIP2 encoders and exact cosine search. The study compared text, image and equal-weight fusion on identical eligible candidates.
 
-The custom split `cholect50-challenge-val-bounded-v1` retained **1,128 labeled frames** from five CholecT50 Challenge Validation procedures. VID68 and VID70 supplied image references. VID73 determined the fusion weight and text threshold. VID74 and VID75 supplied the **561 held-out frames**. The comparison covers 30 answerable prompts across ten actions, with one reference image per action.
+The custom split `cholect50-challenge-val-bounded-v1` retained **1,128 labeled frames** from 1,318 PNGs in the CholecT50 Challenge Validation archive. Each procedure belongs to one study partition.
+
+| Study role | Procedures | Retained frames | Use |
+| --- | --- | ---: | --- |
+| Development | VID68, VID70 | 407 | Choose reference images and write prompts |
+| Validation | VID73 | 160 | Select the fusion weight and text threshold |
+| Held-out evaluation | VID74, VID75 | 561 | Rank frames with the frozen settings |
+
+The comparison covers 30 answerable prompts across ten actions, with one reference image per action. The [frozen replay](docs/bounded-study.md#frozen-replay) traces the plotted results to the [encoder configuration](configs/siglip2-pilot-v1.json), [query set](configs/bounded-queries.json) and [recorded run](docs/bounded-results.json).
 
 | Input | Held-out mAP | Recall@10 | Hit@1 |
 | --- | ---: | ---: | ---: |

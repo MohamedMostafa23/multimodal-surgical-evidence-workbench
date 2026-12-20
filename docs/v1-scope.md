@@ -1,6 +1,6 @@
 # Bounded portfolio v1
 
-The v1 release targets a reproducible retrieval study on the public CholecT50 Challenge Validation archive, a working local review system, and a visual README. This scope replaces full-dataset evaluation and temporal-model training as prerequisites for the first portfolio release. The original [project brief](project-brief.md) remains the research-extension specification.
+The v1 release includes a reproducible retrieval study on the public CholecT50 Challenge Validation archive, a working local review system, and a visual README. This scope replaces full-dataset evaluation and temporal-model training as prerequisites for the first portfolio release. The original [project brief](project-brief.md) remains the research-extension specification.
 
 The bounded study, local search and review flows, and public synthetic walkthrough are available. The [study report](bounded-study.md) records the completed experiment and its limits. The [release checklist](../TODO.md#release-checks-through-2026-12-20) tracks result inspection, verification, reproducibility, and final review.
 
@@ -33,7 +33,7 @@ Source access and non-commercial attribution/share-alike requirements remain app
 - Report confidence coverage and false evidence for unanswerable queries only after a validation-based threshold is frozen. Include the small validation/evaluation procedure counts when explaining uncertainty.
 - Measure index build time, embedding size, peak allocated GPU memory, and warm/cold query latency on the named local hardware.
 
-Frozen embeddings are cached once. This bounds repeated retrieval experiments and avoids retraining the vision backbone. The 12-frame GPU pilot provides feasibility evidence; profile the complete eligible subset before estimating its final runtime.
+Frozen embeddings are cached once. This bounds repeated retrieval experiments and avoids retraining the vision backbone. The [runtime report](bounded-study.md#first-and-warm-queries) covers the 561-frame held-out index. The earlier 12-frame GPU pilot measured feasibility only.
 
 ## README and demonstration
 
