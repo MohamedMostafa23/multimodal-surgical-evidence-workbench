@@ -43,6 +43,16 @@ The two-procedure sparse pilot now runs real frozen-encoder text/image search wi
 - [ ] Author and independently review eligible held-out queries, targeting 100–150 with paraphrases, rare actions, multiple valid intervals, unanswerable queries, and same-instrument confusions. Record dataset labels and reviewed judgments separately.
 - [ ] Freeze candidate generation, relevance judgments, interval matching, and metrics before test evaluation. Report text/image Recall@1/5/10, mAP, temporal Recall@K at IoU 0.3/0.5, and query latency from a pinned run.
 
+## V2 · Seven-day temporal pilot
+
+- [x] **2026-12-30** [Audit gap-free windows and label changes](docs/v2-temporal.md) on training and validation procedures.
+- [ ] **2026-12-31** Freeze the pilot protocol and build four-frame candidates from cached embeddings.
+- [ ] **2027-01-01** Implement the positional transformer and multi-positive objective with synthetic controls.
+- [ ] **2027-01-02** Run a seeded training pilot and record diagnostics.
+- [ ] **2027-01-03** Compare center, mean, ordered and shuffled rankings on matched candidates.
+- [ ] **2027-01-04** Plot results and inspect same-instrument errors and order sensitivity.
+- [ ] **2027-01-05** Publish the report, README and CV wording, then verify reproducibility and CI.
+
 ## F2 · Temporal-transformer experiment
 
 - [ ] Train a small temporal transformer over cached ordered frame embeddings with positional information and an objective supporting multiple relevant clips per action.
