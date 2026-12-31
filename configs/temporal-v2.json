@@ -1,0 +1,15 @@
+{
+  "protocol": "bounded-temporal-v2-pilot",
+  "split": "cholect50-challenge-val-bounded-v1",
+  "checkpoint_revision": "75de2d55ec2d0b4efc50b3e9ad70dba96a7b2fa2",
+  "queries": "configs/bounded-queries.json",
+  "query_sha256": "dadf6685ab84f0587a289f9bb64a5d17df74d0378919242778ffae5fe94bb8b8",
+  "window_frames": 4,
+  "stride_frames": 1,
+  "center_index": 1,
+  "training_seeds": [17, 29, 43],
+  "shuffle_seed": 2027,
+  "transformer": {"width": 64, "heads": 4, "layers": 1, "feedforward": 128, "dropout": 0.1},
+  "training": {"optimizer": "AdamW", "learning_rate": 0.001, "weight_decay": 0.01, "epochs": 30, "temperature": 0.07},
+  "metrics": ["mAP", "Recall@1", "Recall@5", "Recall@10", "Hit@1", "hard_negative@1"]
+}
