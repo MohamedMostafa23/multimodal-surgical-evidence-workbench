@@ -47,7 +47,7 @@ The two-procedure sparse pilot now runs real frozen-encoder text/image search wi
 
 - [x] **2026-12-30** [Audit gap-free windows and label changes](docs/v2-temporal.md) on training and validation procedures.
 - [x] **2026-12-31** Freeze the [pilot protocol](docs/v2-temporal.md#frozen-pilot-protocol--2026-12-31) and build 105 training and 52 validation windows from cached embeddings.
-- [ ] **2027-01-01** Implement the positional transformer and multi-positive objective with synthetic controls.
+- [x] **2027-01-01** Implement the positional transformer and multi-positive objective. Verify the [synthetic direction control](docs/v2-temporal.md#synthetic-direction-control--2027-01-01) for all three seeds.
 - [ ] **2027-01-02** Run a seeded training pilot and record diagnostics.
 - [ ] **2027-01-03** Compare center, mean, ordered and shuffled rankings on matched candidates.
 - [ ] **2027-01-04** Plot results and inspect same-instrument errors and order sensitivity.

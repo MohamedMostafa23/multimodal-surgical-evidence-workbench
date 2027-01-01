@@ -38,3 +38,19 @@ Verified on development index `siglip2-401ef858769567f99904`. VID74 and VID75 re
 **Reporting.** Use the 36 action prompts from v1 and exclude its six unrelated controls. Rank across the combined held-out gallery and separately within each procedure. For every comparison report counts of prompts with and without positives. Average full-ranking AP, fraction of relevant windows retrieved at K, first-hit rate and first-result hard-negative rate over the same answerable prompts. Report per-seed values and their mean for trained models. Report an empty denominator as unavailable. Keep stable clip IDs, scores and ranks locally. Treat correlated windows as descriptive evidence only. This pilot measures sustained-action retrieval on fixed windows. It cannot establish boundary accuracy or clinical utility.
 
 **Synthetic control.** Separately test opposite temporal directions with identical frame multisets and opposite labels. Mean pooling must tie within numerical tolerance. Report whether the ordered model can distinguish the directions on new synthetic examples. Never pool these results with surgical metrics.
+
+## Synthetic direction control · 2027-01-01
+
+The [temporal transformer](../src/surgical_workbench/temporal.py) projects each frame to 64 features, adds a learned position for each of four time slots and applies one four-head encoder layer. A zero-initialized output projection starts the model at normalized mean pooling. The training loss gives each action equal weight even when actions have different numbers of positive windows.
+
+To reproduce the control from the repository root in the [research environment](research-baseline.md#environment-and-checkpoint), run `python scripts/temporal_control.py`. The lightweight demo installation skips the four PyTorch tests. Run `python -m unittest discover -s tests -v` with PyTorch installed for the full suite.
+
+Each seed generates 32 training pairs and 64 new evaluation pairs of noisy 16-dimensional sequences. One coordinate increases across four frames. Reversing the sequence preserves all frames and switches the correct direction. Two fixed orthogonal query vectors represent the directions. A pair scores a success only if each query ranks its own direction strictly above the reverse.
+
+| Seed | Pairs correct in both directions | Largest absolute difference between normalized means |
+| ---: | ---: | ---: |
+| 17 | 64/64 | 1.19 × 10⁻⁷ |
+| 29 | 64/64 | 1.19 × 10⁻⁷ |
+| 43 | 64/64 | 1.19 × 10⁻⁷ |
+
+CPU run with PyTorch 2.7.0 and one thread. Mean pooling tied within the 10⁻⁶ tolerance. This checks whether the implementation can learn a deliberately simple order cue. Surgical retrieval performance remains unmeasured for V2.
